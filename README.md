@@ -267,33 +267,158 @@ existe de verdade: `catalogo_metadados.ttl#` para as classes,
 instâncias. A pasta `ontologia/` guarda o export bruto do Tonto; quem vai ao
 ar é a cópia em `docs/`.
 
-Confira que a concatenação ficou válida:
+### Conferência de tudo o que foi gerado
+
+Este comando conta as triplas de cada artefato produzido até aqui. Serve
+também para verificar que todos os arquivos estão no lugar certo — um
+caminho errado aparece como arquivo faltando na listagem.
 
 ```bash
-python3 -c "import rdflib; g=rdflib.Graph(); g.parse('docs/catalogo_metadados.ttl'); print(len(g),'triplas')"
+python3 - <<'EOF'
+import rdflib, glob
+tot = rdflib.Graph()
+for f in sorted(glob.glob('ontologia/*.ttl') + glob.glob('grafo/*.ttl') + glob.glob('docs/*.ttl')):
+    g = rdflib.Graph(); g.parse(f)
+    print('%5d  %s' % (len(g), f))
+for f in ['ontologia/catalogo_metadados.ttl', 'ontologia/catalogo_metadados.snapshot.ttl',
+          'grafo/vocabulario_catalogo.ttl', 'grafo/abox_catalogo.ttl']:
+    tot.parse(f)
+print('%5d  TOTAL que vai para a triple store, sem a gUFO importada' % len(tot))
+EOF
 ```
+
+Resultado esperado:
+
+```
+  278  docs/abox_catalogo.ttl
+   78  docs/catalogo_metadados.snapshot.ttl
+  560  docs/catalogo_metadados.ttl
+  303  docs/vocabulario_catalogo.ttl
+  278  grafo/abox_catalogo.ttl
+  303  grafo/vocabulario_catalogo.ttl
+  247  ontologia/catalogo_metadados.shapes.ttl
+   78  ontologia/catalogo_metadados.snapshot.ttl
+  545  ontologia/catalogo_metadados.ttl
+ 1203  TOTAL que vai para a triple store, sem a gUFO importada
+```
+
+`docs/catalogo_metadados.ttl` tem 15 triplas a mais que o export em
+`ontologia/`: são as anotações de publicação que a concatenação acrescentou.
+O `.shapes.ttl` não entra no total porque é SHACL, usado na validação do
+passo 8, e não conhecimento a ser carregado.
+
+O total é 1.203 e não 1.204 porque o script conta triplas **distintas**: a
+tripla `dcterms:description a owl:AnnotationProperty` é emitida tanto no
+export da ontologia quanto no da camada de instantâneo, e ao unir os grafos
+ela vira uma só.
 
 ## Passo 7 — Carregar na triple store
 
-Primeiro limpe o grafo de dados:
+A ferramenta usada no trabalho é o **Stardog**, pela interface web **Stardog
+Studio**, em <https://cloud.stardog.com> (há plano gratuito). Os rótulos dos
+botões variam entre versões do Studio; o que importa é a função de cada um,
+descrita abaixo.
 
-```sparql
-DROP GRAPH <https://allancosta.github.io/catalogo-metadados/grafo>
+O grafo de esquema usado é `tag:stardog:api:context:schema`. Esse é o valor
+padrão da propriedade `reasoning.schema.graphs` do Stardog, e por isso
+**nenhuma configuração precisa ser alterada**: basta carregar o esquema nesse
+grafo e o raciocinador o encontra. Ele nasce vazio.
+
+### 7.1 Baixar a gUFO
+
+A ontologia importa a gUFO, e o Stardog não resolve `owl:imports` sozinho —
+o arquivo precisa ser carregado junto.
+
+```bash
+curl -L -H "Accept: text/turtle" https://purl.org/nemo/gufo -o ontologia/gufo.ttl
+python3 -c "import rdflib; g=rdflib.Graph(); g.parse('ontologia/gufo.ttl'); print(len(g),'triplas')"
 ```
 
-No grafo de esquema (no Stardog, a propriedade `reasoning.schema.graphs`):
+Se o que vier não for Turtle, pegue o arquivo direto do repositório
+<https://github.com/nemo-ufes/gufo>.
 
-- `gufo.ttl` — baixe de <http://purl.org/nemo/gufo>; a ontologia a importa,
-  e o Stardog não resolve `owl:imports` sozinho
-- `ontologia/catalogo_metadados.ttl`
-- `ontologia/catalogo_metadados.snapshot.ttl`
-- `grafo/vocabulario_catalogo.ttl`
+Sem a gUFO, as consultas deste trabalho ainda funcionam — as inferências que
+elas demonstram vêm de `rdfs:range` e `rdfs:subClassOf` declarados na própria
+ontologia. A gUFO é necessária para consultar as categorias dela, como
+`gufo:Relator` ou `gufo:Kind`.
 
-No grafo nomeado `https://allancosta.github.io/catalogo-metadados/grafo`:
+### 7.2 Criar o banco, ou limpar o que já existe
 
-- `grafo/abox_catalogo.ttl`
+**Se o banco ainda não existe:** no Studio, abra a seção de bancos de dados,
+crie um novo e dê o nome `catalogo`. As opções padrão servem.
 
-O total é de **1.206 triplas**, sem contar a gUFO importada.
+**Se já existe e você quer recarregar do zero:** abra o editor de consultas,
+selecione o banco `catalogo` e execute esta atualização, que apaga todos os
+grafos, inclusive o de esquema e o padrão:
+
+```sparql
+DROP ALL
+```
+
+Confirme que ficou vazio:
+
+```sparql
+SELECT (COUNT(*) AS ?triplas) WHERE { { ?s ?p ?o } UNION { GRAPH ?g { ?s ?p ?o } } }
+```
+
+Deve devolver `0`.
+
+### 7.3 Carregar o esquema
+
+Quatro arquivos, todos no grafo `tag:stardog:api:context:schema`:
+
+| arquivo | triplas |
+|---|---|
+| `ontologia/gufo.ttl` | — |
+| `ontologia/catalogo_metadados.ttl` | 545 |
+| `ontologia/catalogo_metadados.snapshot.ttl` | 78 |
+| `grafo/vocabulario_catalogo.ttl` | 303 |
+
+No Studio, use a função de carregar dados do banco, selecione o arquivo e
+informe `tag:stardog:api:context:schema` no campo de grafo de destino. Repita
+para os quatro. Se o campo de grafo não for preenchido, o arquivo vai para o
+grafo padrão e o raciocinador não o enxerga.
+
+Não carregue o `catalogo_metadados.shapes.ttl` aqui: ele é SHACL, usado na
+validação do passo 8, e não conhecimento a ser raciocinado.
+
+### 7.4 Carregar o A-box
+
+Um arquivo, em grafo próprio:
+
+| arquivo | triplas | grafo de destino |
+|---|---|---|
+| `grafo/abox_catalogo.ttl` | 278 | `https://allancosta.github.io/catalogo-metadados/grafo` |
+
+Separar os dados do esquema é o que permite recarregar só o A-box depois, com
+um `DROP GRAPH <https://allancosta.github.io/catalogo-metadados/grafo>`, sem
+mexer na ontologia.
+
+### 7.5 Conferir o que entrou
+
+```sparql
+SELECT ?g (COUNT(*) AS ?triplas)
+WHERE { GRAPH ?g { ?s ?p ?o } }
+GROUP BY ?g
+```
+
+Resultado esperado:
+
+```
+stardog:context:schema                                   1687
+https://allancosta.github.io/catalogo-metadados/grafo     278
+```
+
+São dois grafos: o de esquema, com a ontologia, a camada de instantâneo, o
+vocabulário e a gUFO; e o de dados, com o A-box.
+
+O **278** do grafo de dados deve bater exatamente. O do esquema pode variar
+um pouco, porque depende da versão da gUFO que você baixou no passo 7.1.
+
+### 7.6 Ligar o raciocínio
+
+No editor de consultas há um interruptor de *reasoning*. Ele precisa estar
+**ligado** para o passo 8: é o que faz a Demonstração B devolver resultado.
 
 ## Passo 8 — Rodar as consultas
 
@@ -318,15 +443,6 @@ pyshacl -s ontologia/catalogo_metadados.shapes.ttl -i rdfs -a \
 
 Deve responder `Conforms: True`.
 
-### Demonstrar o que a camada de instantâneo acrescenta (opcional)
-
-Carregue, num grafo à parte, uma única tripla afirmando que uma tabela é
-`TabelaDocumentada` **e** `TabelaSubdocumentada`. Com apenas a ontologia base
-carregada, a triple store aceita — a base só diz que `Tabela` é a união das
-duas. Com o `.snapshot.ttl` carregado, o mesmo grafo fica **inconsistente**,
-porque é ali que está o `owl:AllDisjointClasses`. Mesmo dado, dois resultados,
-e a diferença é exatamente a camada. Depois descarte o grafo de teste.
-
 ## Passo 9 — Gerar as figuras
 
 ### Figura 1 — a ontologia de referência
@@ -340,35 +456,11 @@ O visualizador adota as cores do tema do VS Code. Para a figura sair clara,
 escolha um tema claro, como *Light+*. Exportado sob um tema escuro, o SVG sai
 com fundo `#1e1e1e` e texto claro, impróprio para impressão.
 
-Se por algum motivo o tema não afetar a exportação, a correção é uma
-substituição de texto no SVG:
-
-| de | para | o que é |
-|---|---|---|
-| `#1e1e1e` | `#FFFFFF` | fundo e contorno de texto |
-| `#252526` | `#F7F5F0` | fundo de marcadores |
-| `#e8e6e1` | `#1F1C17` | texto |
-| `#c9c4bb` | `#2A2A2A` | linhas e setas |
-| `#a29c91` | `#5A544A` | texto e linhas secundários |
-
-As demais cores do arquivo são os destaques de estereótipo e funcionam em
-fundo claro sem alteração.
-
 ### Figura 2 — o recorte de instâncias
 
-A fonte é `diagramas/figura2_instancias.puml`, em PlantUML. Renderizar exige
-Graphviz, e a forma mais simples de obter o SVG sem instalar nada é colar o
-conteúdo do arquivo no servidor público <https://www.plantuml.com/plantuml> e
-baixar o resultado.
-
-Com instalação local:
-
-```bash
-java -jar plantuml.jar -tsvg diagramas/figura2_instancias.puml
-```
-
-Sem o Graphviz no caminho, o erro é `Cannot run program "dot"`; no macOS,
-`brew install graphviz` resolve.
+A fonte é `diagramas/figura2_instancias.puml`, em PlantUML. Cole o conteúdo
+do arquivo no servidor público <https://www.plantuml.com/plantuml> e baixe o
+resultado em SVG.
 
 ---
 
