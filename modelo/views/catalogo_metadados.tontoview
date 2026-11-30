@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "content": {
+    "scope": "file",
+    "showExternalReferences": true,
+    "showDatatypes": true,
+    "showGensets": true,
+    "derivedMaterialMode": "both"
+  },
+  "display": {
+    "taxonomyOnly": false,
+    "partonomyOnly": false,
+    "routing": "straight",
+    "fontFamily": "sans",
+    "fontSize": "medium",
+    "showAttributes": true,
+    "showCardinalities": true,
+    "showExactlyOne": false,
+    "showRelationNames": true,
+    "showRelationStereotypes": true,
+    "showEndDecorations": true,
+    "showRoleNames": true,
+    "showColors": true,
+    "transparentBackground": false,
+    "showLegend": false,
+    "showPackageGroups": true,
+    "qualifyNames": false
+  },
+  "layout": {
+    "direction": "DOWN",
+    "associationDistance": 100,
+    "nodeSpacing": 60,
+    "rankSpacing": 100,
+    "groupByPackage": false
+  },
+  "nodes": {
+    "catalogo_metadados::Periodicidade": {
+      "x": 1104,
+      "y": 632
+    },
+    "catalogo_metadados::Camada": {
+      "x": 1104,
+      "y": 448
+    },
+    "catalogo_metadados::PeriodoDeReferencia": {
+      "x": 1040,
+      "y": 768
+    },
+    "catalogo_metadados::Assunto": {
+      "x": 1104,
+      "y": 248
+    },
+    "catalogo_metadados::EtapaDeEnsino": {
+      "x": 1104,
+      "y": 384
+    },
+    "catalogo_metadados::Programa": {
+      "x": 1104,
+      "y": 312
+    },
+    "catalogo_metadados::Catalogo": {
+      "x": 1112,
+      "y": 48
+    },
+    "catalogo_metadados::ConjuntoDeDados": {
+      "x": 832,
+      "y": 40
+    },
+    "catalogo_metadados::Tabela": {
+      "x": 144,
+      "y": -32
+    },
+    "catalogo_metadados::Organizacao": {
+      "x": 624,
+      "y": 736
+    },
+    "catalogo_metadados::Fonte": {
+      "x": 576,
+      "y": 536
+    },
+    "catalogo_metadados::Gestora": {
+      "x": 336,
+      "y": 872
+    },
+    "catalogo_metadados::Tratadora": {
+      "x": 152,
+      "y": 944
+    },
+    "catalogo_metadados::ConjuntoOriginado": {
+      "x": 840,
+      "y": 264
+    },
+    "catalogo_metadados::TabelaGerida": {
+      "x": 336,
+      "y": 536
+    },
+    "catalogo_metadados::TabelaTratada": {
+      "x": 152,
+      "y": 536
+    },
+    "catalogo_metadados::OrigemDeDados": {
+      "x": 848,
+      "y": 536
+    },
+    "catalogo_metadados::GestaoDeDados": {
+      "x": 336,
+      "y": 728
+    },
+    "catalogo_metadados::TratamentoDeDados": {
+      "x": 136,
+      "y": 728
+    },
+    "catalogo_metadados::TabelaDocumentada": {
+      "x": 440,
+      "y": 424
+    },
+    "catalogo_metadados::TabelaSubdocumentada": {
+      "x": 640,
+      "y": 424
+    }
+  },
+  "edges": {}
+}

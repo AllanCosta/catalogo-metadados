@@ -1,0 +1,87 @@
+# Written by `tonto gufo --snapshot`: the snapshot layer over catalogo_metadados.ttl (section 18 of the mapping).
+# Change the model and export it again, rather than this file.
+
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix catalogo_metadados: <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl#> .
+
+<https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl-snapshot> a owl:Ontology ;
+    rdfs:comment "The snapshot layer: what holds of the world at any one instant, and not over a whole history -- the upper bounds and the disjointness the ontology it imports leaves out. For a graph of current state, which retracts what has stopped being true." ;
+    owl:imports <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl> ;
+    dcterms:description "The snapshot layer: what holds of the world at any one instant, and not over a whole history -- the upper bounds and the disjointness the ontology it imports leaves out. For a graph of current state, which retracts what has stopped being true." .
+
+[] a owl:AllDisjointClasses ;
+    owl:members ( catalogo_metadados:TabelaDocumentada catalogo_metadados:TabelaSubdocumentada ) .
+
+catalogo_metadados:Tabela rdfs:subClassOf
+        [ a owl:Restriction ;
+          owl:onProperty catalogo_metadados:Tabela.descricao ;
+          owl:maxCardinality "1"^^xsd:nonNegativeInteger ],
+        [ a owl:Restriction ;
+          owl:onProperty catalogo_metadados:Tabela.periodicidadeDeclarada ;
+          owl:onClass catalogo_metadados:Periodicidade ;
+          owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ],
+        [ a owl:Restriction ;
+          owl:onProperty catalogo_metadados:Tabela.ultimaModificacao ;
+          owl:maxCardinality "1"^^xsd:nonNegativeInteger ],
+        [ a owl:Restriction ;
+          owl:onProperty catalogo_metadados:Tabela.coberturaTemporal ;
+          owl:onClass catalogo_metadados:PeriodoDeReferencia ;
+          owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ],
+        [ a owl:Restriction ;
+          owl:onProperty [ owl:inverseOf catalogo_metadados:ConjuntoDeDados.contem ] ;
+          owl:onClass catalogo_metadados:ConjuntoDeDados ;
+          owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ] .
+
+catalogo_metadados:Tabela.descricao a owl:FunctionalProperty .
+
+catalogo_metadados:Tabela.periodicidadeDeclarada a owl:FunctionalProperty .
+
+catalogo_metadados:Tabela.ultimaModificacao a owl:FunctionalProperty .
+
+catalogo_metadados:Tabela.coberturaTemporal a owl:FunctionalProperty .
+
+catalogo_metadados:Organizacao rdfs:subClassOf
+        [ a owl:Restriction ;
+          owl:onProperty catalogo_metadados:Organizacao.nome ;
+          owl:maxCardinality "1"^^xsd:nonNegativeInteger ],
+        [ a owl:Restriction ;
+          owl:onProperty catalogo_metadados:Organizacao.sigla ;
+          owl:maxCardinality "1"^^xsd:nonNegativeInteger ],
+        [ a owl:Restriction ;
+          owl:onProperty [ owl:inverseOf catalogo_metadados:Organizacao.temUnidade ] ;
+          owl:onClass catalogo_metadados:Organizacao ;
+          owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ] .
+
+catalogo_metadados:Organizacao.nome a owl:FunctionalProperty .
+
+catalogo_metadados:Organizacao.sigla a owl:FunctionalProperty .
+
+catalogo_metadados:ConjuntoDeDados rdfs:subClassOf [ a owl:Restriction ;
+                                                     owl:onProperty [ owl:inverseOf catalogo_metadados:Catalogo.agrupa ] ;
+                                                     owl:onClass catalogo_metadados:Catalogo ;
+                                                     owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ] .
+
+catalogo_metadados:Catalogo.agrupa a owl:InverseFunctionalProperty .
+
+catalogo_metadados:ConjuntoDeDados.contem a owl:InverseFunctionalProperty .
+
+catalogo_metadados:Organizacao.temUnidade a owl:InverseFunctionalProperty .
+
+catalogo_metadados:TabelaGerida rdfs:subClassOf [ a owl:Restriction ;
+                                                  owl:onProperty [ owl:inverseOf catalogo_metadados:GestaoDeDados.tabelaGerida ] ;
+                                                  owl:onClass catalogo_metadados:GestaoDeDados ;
+                                                  owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ] .
+
+catalogo_metadados:GestaoDeDados.tabelaGerida a owl:InverseFunctionalProperty .
+
+catalogo_metadados:TabelaTratada rdfs:subClassOf [ a owl:Restriction ;
+                                                   owl:onProperty [ owl:inverseOf catalogo_metadados:TratamentoDeDados.tabelaTratada ] ;
+                                                   owl:onClass catalogo_metadados:TratamentoDeDados ;
+                                                   owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ] .
+
+catalogo_metadados:TratamentoDeDados.tabelaTratada a owl:InverseFunctionalProperty .
+
+dcterms:description a owl:AnnotationProperty .

@@ -50,6 +50,9 @@ ponta a ponta a partir do que está versionado aqui.
 | `ontologia/catalogo_metadados.snapshot.ttl` | 5 |
 | `ontologia/catalogo_metadados.shapes.ttl` | 5 |
 | `docs/catalogo_metadados.ttl` | 6 |
+| `docs/catalogo_metadados.snapshot.ttl` | 6 |
+| `docs/vocabulario_catalogo.ttl` | 6 |
+| `docs/abox_catalogo.ttl` | 6 |
 | `docs/1.0.0/catalogo_metadados.ttl` | 6 |
 | `docs/index.html` | 6 |
 | `diagramas/figura1_ontologia_referencia.svg` | 9 |
@@ -71,10 +74,16 @@ catalogo_metadados.tonto  --Tonto-->        ontologia/*.ttl
 ## Antes de começar
 
 ```bash
-pip install pyyaml    # passo 3
-pip install pylode    # passo 6
-pip install pyshacl   # passo 8, opcional
+pip install pyyaml          # passo 3
+pip install pylode==3.3.4   # passo 6
+pip install pyshacl         # passo 8, opcional
 ```
+
+A versão do pyLODE é fixada de propósito. A 3.4.1 tenta ler um
+`pyproject.toml` de dentro do `site-packages` e falha com `FileNotFoundError`
+em instalação por wheel; da 3.4.2 em diante isso está corrigido, mas passou a
+exigir Python 3.12 ou superior. A 3.3.4 não tem o defeito e roda a partir do
+Python 3.8, então é a que funciona em qualquer ambiente.
 
 `parse_metadados.py` e `gerar_abox.py` usam apenas a biblioteca padrão do
 Python 3.
@@ -181,11 +190,22 @@ subdocumentadas.
 
 No VS Code, abra `modelo/catalogo_metadados.tonto` e confira que o painel de
 problemas está limpo. Depois rode, pela paleta de comandos
-(`Ctrl+Shift+P` / `Cmd+Shift+P`), apontando o diálogo de salvar para
-`ontologia/`:
+(`Ctrl+Shift+P` / `Cmd+Shift+P`):
 
-- `Tonto: Export to gUFO...` → `catalogo_metadados.ttl`
-- `Tonto: Export to gUFO with Snapshot Layer...` → `catalogo_metadados.snapshot.ttl` e `catalogo_metadados.shapes.ttl`
+- `Tonto: Export to gUFO...` → gera `catalogo_metadados.ttl`
+- `Tonto: Export to gUFO with Snapshot Layer...` → gera `catalogo_metadados.snapshot.ttl` e `catalogo_metadados.shapes.ttl`
+
+A extensão grava os arquivos **na mesma pasta do modelo**, sem perguntar. Mova
+os três para `ontologia/`, que é de onde o passo 6 lê:
+
+```bash
+mv modelo/*.ttl ontologia/
+mv ontologia/cabecalho.ttl modelo/
+```
+
+A segunda linha devolve o `cabecalho.ttl` para o lugar, já que o `mv` leva
+todos os `.ttl` da pasta junto. Onde o arquivo fica no disco não altera nada
+do conteúdo: um `.ttl` só contém IRIs, nunca caminhos de arquivo.
 
 Não deve haver mais de um arquivo `.tonto` na pasta aberta no VS Code: o Tonto
 varre o diretório inteiro, e dois modelos com o mesmo nome de ontologia
@@ -213,7 +233,8 @@ dele pelo próprio export.
 ```bash
 cat ontologia/catalogo_metadados.ttl modelo/cabecalho.ttl > docs/catalogo_metadados.ttl
 cp docs/catalogo_metadados.ttl docs/1.0.0/catalogo_metadados.ttl
-cp ontologia/catalogo_metadados.snapshot.ttl grafo/vocabulario_catalogo.ttl docs/
+cp ontologia/catalogo_metadados.snapshot.ttl docs/
+cp grafo/vocabulario_catalogo.ttl grafo/abox_catalogo.ttl docs/
 pylode docs/catalogo_metadados.ttl -o docs/index.html
 ```
 
@@ -221,6 +242,30 @@ A concatenação acrescenta ao export os metadados de publicação. Em Turtle é
 legítimo repetir declarações de prefixo e voltar a falar do mesmo sujeito mais
 adiante, então os dois blocos simplesmente se somam. A cópia para
 `docs/1.0.0/` é o que torna a `owl:versionIRI` resolvível.
+
+### Por que `docs/`, e por que os namespaces não espelham as pastas
+
+Um namespace é um identificador, não um caminho de disco: `catalogo_metadados:Tabela`
+precisa apenas ser uma IRI única e estável, e nenhum `.ttl` do projeto
+referencia arquivo local.
+
+O que ela precisa é **resolver**, e é o que a pasta `docs/` garante, porque o
+GitHub Pages a publica como raiz do site:
+
+| arquivo no repositório | URL publicada |
+|---|---|
+| `docs/index.html` | `https://allancosta.github.io/catalogo-metadados/` |
+| `docs/catalogo_metadados.ttl` | `.../catalogo_metadados.ttl` |
+| `docs/catalogo_metadados.snapshot.ttl` | `.../catalogo_metadados.snapshot.ttl` |
+| `docs/vocabulario_catalogo.ttl` | `.../vocabulario_catalogo.ttl` |
+| `docs/abox_catalogo.ttl` | `.../abox_catalogo.ttl` |
+| `docs/1.0.0/catalogo_metadados.ttl` | `.../1.0.0/catalogo_metadados.ttl` |
+
+É assim que cada prefixo do projeto passa a apontar para um arquivo que
+existe de verdade: `catalogo_metadados.ttl#` para as classes, 
+`vocabulario_catalogo.ttl#` para os conceitos, `abox_catalogo.ttl#` para as
+instâncias. A pasta `ontologia/` guarda o export bruto do Tonto; quem vai ao
+ar é a cópia em `docs/`.
 
 Confira que a concatenação ficou válida:
 
@@ -429,5 +474,6 @@ catalogo-metadados/
     ├── catalogo_metadados.ttl                   passo 6
     ├── catalogo_metadados.snapshot.ttl          passo 6
     ├── vocabulario_catalogo.ttl                 passo 6
+    ├── abox_catalogo.ttl                        passo 6
     └── 1.0.0/catalogo_metadados.ttl             passo 6
 ```
