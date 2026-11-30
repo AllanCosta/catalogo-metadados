@@ -518,13 +518,44 @@ e regerar:
 
 ### Para publicar
 
-1. Suba o repositório como `catalogo-metadados` na conta `AllanCosta`.
-2. Em *Settings → Pages*, escolha *Deploy from a branch*, branch `main`,
-   pasta `/docs`.
-3. Crie o arquivo `LICENSE`: no GitHub, *Add file → Create new file*, digite
-   `LICENSE` como nome e clique em *Choose a license template* → **Creative
-   Commons Attribution 4.0**. Precisa ser a mesma licença declarada em
-   `dcterms:license` no `modelo/cabecalho.ttl`.
+**1. Baixar a licença.** Precisa ser a mesma declarada em `dcterms:license`
+no `modelo/cabecalho.ttl`, que é a CC BY 4.0. O seletor de licenças do GitHub
+não a oferece — só CC0, que dispensa atribuição e portanto não serve. Baixe o
+texto oficial:
+
+```bash
+curl -L https://creativecommons.org/licenses/by/4.0/legalcode.txt -o LICENSE
+head -3 LICENSE
+```
+
+O `head` deve mostrar "Attribution 4.0 International". Com o texto íntegro, o
+GitHub reconhece a licença sozinho e exibe o selo no repositório.
+
+**2. Subir tudo.**
+
+```bash
+git add -A
+git commit -m "Artefatos gerados, documentação publicada e licença"
+git push
+```
+
+**3. Tornar o repositório público.** O GitHub Pages só publica de repositório
+privado em plano pago. Em *Settings → General → Danger Zone → Change
+repository visibility → Public*.
+
+**4. Ligar o Pages.** Em *Settings → Pages → Source: Deploy from a branch*,
+escolha a branch onde está o `docs/` — a mesma em que você commitou no passo
+2 — e a pasta `/docs`.
+
+**5. Conferir.** A primeira publicação leva um ou dois minutos. Depois, estas
+três URLs devem abrir:
+
+- <https://allancosta.github.io/catalogo-metadados/> — a documentação
+- <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl> — a ontologia
+- <https://allancosta.github.io/catalogo-metadados/1.0.0/catalogo_metadados.ttl> — a versão
+
+Se a primeira abrir e as outras derem 404, o `docs/` subiu sem os `.ttl`.
+Confira com `git ls-files docs/`.
 
 ---
 
