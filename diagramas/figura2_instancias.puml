@@ -1,0 +1,129 @@
+@startuml figura2_instancias
+left to right direction
+' Figura 2 - Recorte do A-box: o conjunto de dados "educacao_inep_dados_abertos"
+' da camada prata, as tres tabelas que ele reune e os vinculos organizacionais.
+'
+' O recorte mostra o ponto central da estrutura: a origem dos dados pende do
+' conjunto, e nao da tabela. A tabela ideb_brasil nao declara metadado algum no
+' catalogo e nao participa de nenhum relator de gestao ou tratamento, mas sua
+' origem e alcancada pela relacao de composicao.
+'
+' Renderizar:  java -jar plantuml.jar -tsvg figura2_instancias.puml
+' Requer Graphviz (dot) instalado.
+
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+skinparam defaultFontSize 11
+skinparam ArrowColor #2A2A2A
+skinparam ArrowFontSize 10
+skinparam ArrowFontColor #2A2A2A
+skinparam ObjectBorderColor #2A2A2A
+skinparam ObjectFontColor #1F1C17
+skinparam ObjectAttributeFontColor #1F1C17
+skinparam ObjectAttributeFontSize 10
+skinparam ObjectBackgroundColor #FFFFFF
+skinparam ObjectBorderThickness 1
+skinparam nodesep 22
+skinparam ranksep 34
+
+' ------------------------------------------------------------------ catalogo
+object "catalogo_mec : Catalogo" as catalogo #F7F5F0 {
+  nome = "Catálogo de dados do MEC"
+}
+
+' ---------------------------------------------------------- conjunto de dados
+object "educacao_inep_dados_abertos : ConjuntoDeDados" as conjunto #F7F5F0 {
+  identificador = "educacao_inep_dados_abertos"
+  camada = prata
+}
+
+' ----------------------------------------------------------------- organizacoes
+object "inep : Organizacao" as inep #EFF4F8 {
+  sigla = "INEP"
+}
+
+object "mec : Organizacao" as mec #EFF4F8 {
+  sigla = "MEC"
+}
+
+object "setec : Organizacao" as setec #EFF4F8 {
+  sigla = "SETEC"
+}
+
+object "segape : Organizacao" as segape #EFF4F8 {
+  sigla = "SEGAPE"
+}
+
+' --------------------------------------------------------------------- tabelas
+object "censo_escolar : TabelaSubdocumentada" as censo {
+  identificador = "...inep_censo_escolar_educacao_basica"
+  periodicidadeDeclarada = «ausente»
+  assunto = Matrículas, Docentes, Turmas,
+            Escolas e infraestrutura
+}
+
+object "inep_docente : TabelaSubdocumentada" as docente {
+  identificador = "...inep_docente"
+  periodicidadeDeclarada = «ausente»
+  assunto = Docentes
+}
+
+object "ideb_brasil : TabelaSubdocumentada" as ideb {
+  identificador = "...ideb_brasil"
+  descricao = «ausente»
+  periodicidadeDeclarada = «ausente»
+}
+
+object "periodo_censo_escolar : PeriodoDeReferencia" as periodo {
+  anoInicial = 2007
+}
+
+' -------------------------------------------------------------------- relatores
+object "origem_inep : OrigemDeDados" as origem #FBF3E6
+object "gestao_censo_escolar : GestaoDeDados" as gCenso #FBF3E6
+object "gestao_docente : GestaoDeDados" as gDocente #FBF3E6
+object "tratamento_censo_escolar : TratamentoDeDados" as tCenso #FBF3E6
+object "tratamento_docente : TratamentoDeDados" as tDocente #FBF3E6
+
+' ------------------------------------------------------------------- composicao
+catalogo *-- conjunto : agrupa
+conjunto *-- censo : contem
+conjunto *-- docente : contem
+conjunto *-- ideb : contem
+mec *-- setec : temUnidade
+mec *-- segape : temUnidade
+
+' -------------------------------------------------------------------- atributos
+censo --> periodo : coberturaTemporal
+
+' -------------------------------------------------------------------- mediacoes
+origem --> conjunto : conjuntoOriginado
+origem --> inep : organizacaoFonte
+
+gCenso --> censo : tabelaGerida
+gCenso --> mec : organizacaoGestora
+tCenso --> censo : tabelaTratada
+tCenso --> segape : organizacaoTratadora
+
+gDocente --> docente : tabelaGerida
+gDocente --> setec : organizacaoGestora
+tDocente --> docente : tabelaTratada
+tDocente --> segape : organizacaoTratadora
+
+note right of ideb
+  Não declara metadado algum no catálogo
+  e não participa de relator de gestão ou
+  tratamento. Sua origem é alcançada pela
+  composição: ideb_brasil → conjunto →
+  origem_inep → INEP.
+end note
+
+note bottom of origem
+  Um único relator de origem para as três tabelas.
+  Nas camadas de origem o conjunto reúne o que provém
+  de uma mesma fonte; na camada ouro há um relator por
+  organização de origem.
+end note
+
+@enduml

@@ -1,0 +1,222 @@
+# Consultas das questoes de competencia da ontologia catalogo_metadados.
+# Executar no Stardog com Reasoning ligado.
+# Todas usam FROM <https://allancosta.github.io/catalogo-metadados/grafo>.
+#
+# A fonte e declarada no conjunto de dados, nao na tabela: as consultas que
+# precisam dela atravessam a relacao de composicao.
+
+# =====================================================================
+# CQ1 - Quais tabelas estao sob a gestao de uma determinada organizacao
+#       e qual seu periodo de cobertura?
+# =====================================================================
+
+PREFIX cat: <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl#>
+
+SELECT ?identificador ?anoInicial ?anoFinal ?dataDeCorte
+FROM <https://allancosta.github.io/catalogo-metadados/grafo>
+WHERE {
+  ?gestao a cat:GestaoDeDados ;
+          cat:GestaoDeDados.organizacaoGestora ?org ;
+          cat:GestaoDeDados.tabelaGerida ?tabela .
+  ?org cat:Organizacao.sigla "MEC" .
+  ?tabela cat:Tabela.identificador ?identificador .
+  OPTIONAL {
+    ?tabela cat:Tabela.coberturaTemporal ?periodo .
+    ?periodo cat:PeriodoDeReferencia.anoInicial ?anoInicial .
+    OPTIONAL { ?periodo cat:PeriodoDeReferencia.anoFinal ?anoFinal }
+    OPTIONAL { ?periodo cat:PeriodoDeReferencia.dataDeCorte ?dataDeCorte }
+  }
+}
+ORDER BY ?identificador
+
+
+# =====================================================================
+# CQ2 - Quais tabelas tratam de um determinado assunto e a que etapas de
+#       ensino se referem?
+# O assunto consultado e um conceito de topo; skos:broader* alcanca os
+# conceitos mais especificos sob ele.
+# =====================================================================
+
+PREFIX cat:  <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl#>
+PREFIX voc:  <https://allancosta.github.io/catalogo-metadados/vocabulario_catalogo.ttl#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+
+SELECT ?identificador ?assunto ?etapa
+FROM <https://allancosta.github.io/catalogo-metadados/grafo>
+WHERE {
+  ?tabela cat:Tabela.assunto ?a ;
+          cat:Tabela.identificador ?identificador .
+  ?a skos:broader* voc:censoCadastro ;
+     skos:prefLabel ?assunto .
+  OPTIONAL {
+    ?tabela cat:Tabela.etapaDeEnsino ?e .
+    ?e skos:prefLabel ?etapa
+  }
+}
+ORDER BY ?identificador ?assunto
+
+
+# =====================================================================
+# CQ3 - Qual e a periodicidade de atualizacao de uma tabela e sua data de
+#       ultima atualizacao?
+# A periodicidade ausente e o caso que o catalogo escreve como
+# "Nao informado"; aqui ela simplesmente nao tem valor.
+# =====================================================================
+
+PREFIX cat:  <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?identificador ?periodicidade ?ultimaModificacao
+FROM <https://allancosta.github.io/catalogo-metadados/grafo>
+WHERE {
+  ?tabela a cat:Tabela ;
+          cat:Tabela.identificador ?identificador .
+  OPTIONAL {
+    ?tabela cat:Tabela.periodicidadeDeclarada ?p .
+    ?p rdfs:label ?periodicidade
+  }
+  OPTIONAL { ?tabela cat:Tabela.ultimaModificacao ?ultimaModificacao }
+}
+ORDER BY ?identificador
+
+
+# =====================================================================
+# CQ4 - Quais organizacoes se relacionam com tabelas sobre um mesmo
+#       assunto, e em que papel?
+# Atravessa os tres relatores e os dois niveis: gestora e tratadora
+# pendem da tabela, fonte pende do conjunto que a contem.
+# =====================================================================
+
+PREFIX cat:  <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl#>
+PREFIX voc:  <https://allancosta.github.io/catalogo-metadados/vocabulario_catalogo.ttl#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+
+SELECT DISTINCT ?assunto ?sigla ?papel
+FROM <https://allancosta.github.io/catalogo-metadados/grafo>
+WHERE {
+  ?tabela cat:Tabela.assunto voc:instituicoesEnsinoSuperior .
+  voc:instituicoesEnsinoSuperior skos:prefLabel ?assunto .
+  {
+    ?conjunto cat:ConjuntoDeDados.contem ?tabela .
+    ?r cat:OrigemDeDados.conjuntoOriginado ?conjunto ;
+       cat:OrigemDeDados.organizacaoFonte ?org .
+    BIND("fonte" AS ?papel)
+  } UNION {
+    ?r cat:GestaoDeDados.tabelaGerida ?tabela ;
+       cat:GestaoDeDados.organizacaoGestora ?org .
+    BIND("gestora" AS ?papel)
+  } UNION {
+    ?r cat:TratamentoDeDados.tabelaTratada ?tabela ;
+       cat:TratamentoDeDados.organizacaoTratadora ?org .
+    BIND("tratadora" AS ?papel)
+  }
+  ?org cat:Organizacao.sigla ?sigla .
+}
+ORDER BY ?sigla ?papel
+
+
+# =====================================================================
+# CQ5 - Quais tabelas estao com metadados incompletos?
+# Criterio de completude: declarar periodicidade com valor real, declarar
+# gestora e ter descricao. A leitura de mundo fechado e feita pela
+# consulta, porque em OWL a ausencia de uma afirmacao nao significa que
+# ela seja falsa.
+# =====================================================================
+
+PREFIX cat: <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl#>
+
+SELECT ?identificador ?temDescricao ?temPeriodicidade ?temGestora
+FROM <https://allancosta.github.io/catalogo-metadados/grafo>
+WHERE {
+  ?tabela a cat:Tabela ;
+          cat:Tabela.identificador ?identificador .
+  BIND(EXISTS { ?tabela cat:Tabela.descricao ?d } AS ?temDescricao)
+  BIND(EXISTS { ?tabela cat:Tabela.periodicidadeDeclarada ?p } AS ?temPeriodicidade)
+  BIND(EXISTS { ?g cat:GestaoDeDados.tabelaGerida ?tabela } AS ?temGestora)
+  FILTER(!?temDescricao || !?temPeriodicidade || !?temGestora)
+}
+ORDER BY ?identificador
+
+
+# =====================================================================
+# Demonstracao A - Origem alcancada por navegacao, nao por declaracao.
+# Nenhuma tabela declara fonte: a fonte e do conjunto que a contem. A
+# consulta recupera a origem de uma tabela que nao declara metadado algum.
+# As tres grafias do INEP no catalogo apontam para esta unica IRI.
+# =====================================================================
+
+PREFIX cat: <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl#>
+
+SELECT ?identificador ?conjunto ?camada ?fonte
+FROM <https://allancosta.github.io/catalogo-metadados/grafo>
+WHERE {
+  ?tabela cat:Tabela.identificador ?identificador .
+  ?cj cat:ConjuntoDeDados.contem ?tabela ;
+      cat:ConjuntoDeDados.identificador ?conjunto ;
+      cat:ConjuntoDeDados.camada ?c .
+  ?r cat:OrigemDeDados.conjuntoOriginado ?cj ;
+     cat:OrigemDeDados.organizacaoFonte ?o .
+  ?o cat:Organizacao.sigla ?fonte .
+  BIND(STRAFTER(STR(?c), "Camada.") AS ?camada)
+}
+ORDER BY ?identificador ?fonte
+
+
+# =====================================================================
+# Demonstracao B - Papeis inferidos.
+# O A-box nao afirma que nenhuma organizacao e Fonte, Gestora ou
+# Tratadora, nem que nenhuma tabela e Gerida ou Tratada: esses tipos vem
+# do rdfs:range das mediacoes. Sem reasoning a consulta volta vazia.
+# =====================================================================
+
+PREFIX cat: <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl#>
+
+SELECT ?sigla ?papel
+FROM <https://allancosta.github.io/catalogo-metadados/grafo>
+WHERE {
+  ?org cat:Organizacao.sigla ?sigla ; a ?papel .
+  VALUES ?papel { cat:Fonte cat:Gestora cat:Tratadora }
+}
+ORDER BY ?sigla ?papel
+
+
+# =====================================================================
+# Demonstracao C - Desmembramento da cadeia achatada.
+# No catalogo, a gestora da tabela inep_docente e a cadeia "Ministerio da
+# Educacao/Secretaria de Educacao Profissional e Tecnologica (SETEC)".
+# No grafo sao duas organizacoes e uma relacao entre elas.
+# =====================================================================
+
+PREFIX cat: <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl#>
+
+SELECT ?gestora ?nomeGestora ?organizacaoSuperior
+FROM <https://allancosta.github.io/catalogo-metadados/grafo>
+WHERE {
+  ?g cat:GestaoDeDados.tabelaGerida ?tabela ;
+     cat:GestaoDeDados.organizacaoGestora ?org .
+  ?tabela cat:Tabela.identificador "educacao_inep_dados_abertos.inep_docente" .
+  ?org cat:Organizacao.sigla ?gestora ;
+       cat:Organizacao.nome ?nomeGestora .
+  OPTIONAL { ?superior cat:Organizacao.temUnidade ?org ; cat:Organizacao.sigla ?organizacaoSuperior }
+}
+
+
+# =====================================================================
+# Demonstracao D - A camada explica a cardinalidade da fonte.
+# Nas camadas de origem o conjunto tem uma fonte; na camada de consumo
+# tem varias, porque reune tabelas de origens distintas.
+# =====================================================================
+
+PREFIX cat: <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl#>
+
+SELECT ?conjunto ?camada (COUNT(DISTINCT ?o) AS ?fontes)
+FROM <https://allancosta.github.io/catalogo-metadados/grafo>
+WHERE {
+  ?cj cat:ConjuntoDeDados.identificador ?conjunto ;
+      cat:ConjuntoDeDados.camada ?c .
+  ?r cat:OrigemDeDados.conjuntoOriginado ?cj ;
+     cat:OrigemDeDados.organizacaoFonte ?o .
+  BIND(STRAFTER(STR(?c), "Camada.") AS ?camada)
+}
+GROUP BY ?conjunto ?camada
+ORDER BY ?conjunto

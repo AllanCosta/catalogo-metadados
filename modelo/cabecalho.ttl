@@ -1,0 +1,62 @@
+# Metadados de publicação da ontologia.
+#
+# POR QUE ESTE ARQUIVO EXISTE, SEPARADO DO EXPORT DO TONTO
+# --------------------------------------------------------
+# O guia de boas práticas de publicação de ontologias pede um conjunto de
+# anotações no cabeçalho — autoria, versão, licença, datas, citação — que o
+# Tonto não gera a partir do modelo. Como são triplas ADITIVAS, elas não
+# precisam de script nenhum: basta concatenar este arquivo ao export.
+#
+#     cat ontologia/catalogo_metadados.ttl modelo/cabecalho.ttl \
+#         > docs/catalogo_metadados.ttl
+#
+# Em Turtle é legítimo repetir declarações de prefixo e voltar a falar do
+# mesmo sujeito mais adiante: os dois blocos se somam.
+#
+# Boas práticas: https://github.com/jpalmeida/ontology-pub-bp
+
+@prefix owl:     <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs:    <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:     <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix vann:    <http://purl.org/vocab/vann/> .
+
+<https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl>
+    a owl:Ontology ;
+
+    dcterms:title "Ontologia de metadados de catálogo de dados"@pt-br ;
+
+    # REVISAR: confirmar a grafia completa do nome da coautora.
+    dcterms:creator "Allan de Oliveira Costa", "Jussara Teixeira" ;
+
+    dcterms:publisher "Programa de Pós-Graduação em Informática, Universidade Federal do Espírito Santo"@pt-br ;
+
+    dcterms:created "2026-11-05"^^xsd:date ;
+    dcterms:modified "2026-11-30"^^xsd:date ;
+    dcterms:language "pt-br" ;
+
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+
+    # REVISAR: ajustar para o título e o ano finais do artigo.
+    dcterms:bibliographicCitation "COSTA, A. O.; TEIXEIRA, J. Ontologia de metadados de catálogo de dados: aplicação a um data lake governamental. Vitória: PPGI/UFES, 2026."@pt-br ;
+
+    # Versionamento semântico. A IRI de versão vem ANTES do nome do arquivo,
+    # e não depois do '#', para que cada versão seja um recurso resolvível
+    # por si: docs/1.0.0/catalogo_metadados.ttl.
+    owl:versionIRI <https://allancosta.github.io/catalogo-metadados/1.0.0/catalogo_metadados.ttl> ;
+    owl:versionInfo "1.0.0" ;
+
+    vann:preferredNamespacePrefix "cat" ;
+    vann:preferredNamespaceUri "https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl#" ;
+
+    # O guia pede que o comentário traga também licença e repositório de
+    # origem, para que a informação viaje junto com o arquivo.
+    rdfs:comment """Metadados de tabelas publicadas em catálogo de dados, os conjuntos que as agrupam, suas organizações responsáveis e a completude dos metadados declarados. Construída em OntoUML com a sintaxe textual Tonto e exportada para gUFO/OWL.
+
+Licença: Creative Commons Attribution 4.0 International (CC BY 4.0).
+Repositório: https://github.com/AllanCosta/catalogo-metadados"""@pt-br ;
+
+    # Os vocabulários controlados dos três eixos propostos pela ontologia.
+    dcterms:hasPart <https://allancosta.github.io/catalogo-metadados/vocabulario_catalogo.ttl> ;
+
+    rdfs:seeAlso <https://github.com/AllanCosta/catalogo-metadados> .

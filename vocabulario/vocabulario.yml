@@ -1,0 +1,164 @@
+# Vocabularios controlados da ontologia catalogo_metadados.
+#
+# Os conceitos sao derivados por leitura das descricoes das tabelas do
+# catalogo; so entra conceito com ocorrencia real no corpus analisado.
+# O aninhamento sob "narrower" e a hierarquia: o conceito de cima e o
+# skos:broader dos de baixo. Conceito no primeiro nivel e conceito de topo.
+#
+# Gera o Turtle com:
+#   python3 gerar_vocabulario.py vocabulario.yml -o vocabulario_catalogo.ttl
+
+# Cada esquema declara de que classe do modelo seus conceitos sao instancias
+# ("tipo") e que atributo da Tabela os usa ("atributo"). E "tipo" que faz o
+# conceito satisfazer o rdfs:range que o Tonto gera, dispensando ajuste no
+# OWL exportado. "superpropriedade" e opcional: alinha o atributo a um
+# vocabulario padrao.
+
+prefixos:
+  cat:  https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl#
+  voc:  https://allancosta.github.io/catalogo-metadados/vocabulario_catalogo.ttl#
+  prog: https://allancosta.github.io/catalogo-metadados/vocabulario_catalogo.ttl#prog_
+
+esquemas:
+
+  - id: assuntos
+    prefixo: voc
+    tipo: Assunto
+    atributo: Tabela.assunto
+    superpropriedade: dcat:theme
+    rotulo: Assuntos dos dados educacionais
+    descricao: Vocabulário de assuntos para classificação temática dos conjuntos de dados do catálogo.
+    conceitos:
+      - id: censoCadastro
+        rotulo: Censo e cadastro educacional
+        alinhamento: relatedMatch prog:censoEscolar
+        narrower:
+          - id: escolasInfraestrutura
+            rotulo: Escolas e infraestrutura
+          - id: matriculas
+            rotulo: Matrículas
+          - id: docentes
+            rotulo: Docentes
+          - id: turmas
+            rotulo: Turmas
+          - id: gestoresEscolares
+            rotulo: Gestores escolares
+          - id: instituicoesEnsinoSuperior
+            rotulo: Instituições de ensino superior
+            alt: [IES]
+          - id: cursosGraduacao
+            rotulo: Cursos de graduação
+      - id: avaliacaoDesempenho
+        rotulo: Avaliação e desempenho
+        narrower:
+          - id: saeb
+            rotulo: SAEB
+            alt: [Sistema de Avaliação da Educação Básica]
+          - id: enem
+            rotulo: ENEM
+            alt: [Exame Nacional do Ensino Médio, Enem]
+            alinhamento: exactMatch prog:enem
+          - id: enade
+            rotulo: ENADE
+          - id: ideb
+            rotulo: IDEB
+            alt: [Índice de Desenvolvimento da Educação Básica]
+          - id: qualidadeCurso
+            rotulo: Indicadores de qualidade de curso
+            alt: ["CPC, IGC, IDD"]
+          - id: alfabetizacao
+            rotulo: Alfabetização
+      - id: fluxoEscolar
+        rotulo: Fluxo escolar e trajetória
+        narrower:
+          - id: rendimentoEscolar
+            rotulo: Rendimento escolar
+          - id: distorcaoIdadeSerie
+            rotulo: Distorção idade-série
+          - id: taxasTransicao
+            rotulo: Taxas de transição
+          - id: trajetoriaSuperior
+            rotulo: Trajetória no ensino superior
+      - id: perfilSocioeconomico
+        rotulo: Perfil socioeconômico
+        alt: ["INSE, NSE"]
+      - id: acessoEnsinoSuperior
+        rotulo: Acesso ao ensino superior
+        narrower:
+          - id: sisu
+            rotulo: SISU
+            alinhamento: exactMatch prog:sisu
+          - id: prouni
+            rotulo: ProUni
+            alt: [PROUNI]
+            alinhamento: exactMatch prog:prouni
+          - id: fies
+            rotulo: FIES
+            alinhamento: exactMatch prog:fies
+      - id: financiamentoProgramas
+        rotulo: Financiamento e programas
+        narrower:
+          - id: pdde
+            rotulo: PDDE
+            alt: [Programa Dinheiro Direto na Escola]
+            alinhamento: exactMatch prog:pdde
+      - id: documentacaoReferencia
+        rotulo: Documentação de referência
+        narrower:
+          - id: dicionarioVariaveis
+            rotulo: Dicionário de variáveis
+          - id: sinopseEstatistica
+            rotulo: Sinopse estatística
+
+  - id: etapas
+    prefixo: voc
+    tipo: EtapaDeEnsino
+    atributo: Tabela.etapaDeEnsino
+    rotulo: Etapas e modalidades de ensino
+    descricao: Vocabulário de etapas e modalidades a que um conjunto de dados se refere.
+    conceitos:
+      - id: educacaoBasica
+        rotulo: Educação básica
+        narrower:
+          - id: educacaoInfantil
+            rotulo: Educação infantil
+          - id: ensinoFundamental
+            rotulo: Ensino fundamental
+          - id: ensinoMedio
+            rotulo: Ensino médio
+          - id: eja
+            rotulo: Educação de jovens e adultos
+            alt: [EJA]
+      - id: educacaoProfissional
+        rotulo: Educação profissional e técnica
+      - id: ensinoSuperior
+        rotulo: Ensino superior
+      - id: educacaoEspecial
+        rotulo: Educação especial
+
+  - id: programas
+    prefixo: prog
+    tipo: Programa
+    atributo: Tabela.programa
+    rotulo: Programas e exames educacionais
+    descricao: Vocabulário de programas, exames e políticas públicas de que um conjunto de dados trata.
+    conceitos:
+      - id: censoEscolar
+        rotulo: Censo Escolar
+      - id: indicadoresEducacionaisInep
+        rotulo: Indicadores Educacionais (INEP)
+      - id: enem
+        rotulo: ENEM
+        alt: [Exame Nacional do Ensino Médio, Enem]
+      - id: sisu
+        rotulo: SISU
+        alt: [Sistema de Seleção Unificada]
+      - id: prouni
+        rotulo: ProUni
+        alt: [PROUNI, Programa Universidade para Todos]
+      - id: fies
+        rotulo: FIES
+        alt: [Fundo de Financiamento Estudantil]
+      - id: pdde
+        rotulo: PDDE
+        alt: [Programa Dinheiro Direto na Escola]

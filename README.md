@@ -1,0 +1,433 @@
+# Ontologia de metadados de catálogo de dados
+
+Ontologia de domínio sobre os metadados de tabelas publicadas em catálogo de
+dados — os conjuntos que as agrupam, as organizações responsáveis por elas e a
+completude dos metadados declarados —, aplicada ao catálogo de um data lake
+governamental de educação.
+
+Trabalho da disciplina **Ontologias e Grafos de Conhecimento**, PPGI/UFES.
+Autores: Allan de Oliveira Costa e Jussara Teixeira.
+
+A ontologia é modelada em **OntoUML** com a sintaxe textual **Tonto**,
+exportada automaticamente para **gUFO/OWL**, e implementada em triple store
+com importação de A-box e consultas SPARQL.
+
+Documentação navegável: <https://allancosta.github.io/catalogo-metadados/>
+Licença: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+---
+
+## Este repositório contém apenas as fontes
+
+Nada aqui é derivado de outra coisa. Todo artefato do trabalho — a ontologia
+em OWL, os vocabulários em SKOS, o A-box, a documentação HTML, as figuras — é
+**gerado** seguindo as instruções abaixo, e nenhum deles é editado à mão.
+
+Seguindo este README de cima a baixo, qualquer pessoa reproduz o trabalho de
+ponta a ponta a partir do que está versionado aqui.
+
+### As fontes
+
+| Arquivo | O que é |
+|---|---|
+| `modelo/catalogo_metadados.tonto` | A ontologia. Única fonte do T-box. |
+| `modelo/cabecalho.ttl` | Metadados de publicação: autoria, versão, licença, citação. |
+| `vocabulario/vocabulario.yml` | Os 45 conceitos dos três vocabulários controlados. |
+| `dados_brutos/consulta_inventario.sql` | A consulta que extrai o inventário do catálogo. |
+| `dados_brutos/inventario_*.csv` | O inventário exportado em 05/11/2026. |
+| `consultas/consultas_catalogo.sparql` | As cinco questões de competência e quatro demonstrações. |
+| `diagramas/figura2_instancias.puml` | Fonte da figura de instâncias do relatório. |
+| `scripts/*.py` | Os três geradores. |
+
+### O que cada passo gera
+
+| Artefato | Gerado no passo |
+|---|---|
+| `dados_prontos/metadados.csv` | 2 |
+| `grafo/vocabulario_catalogo.ttl` | 3 |
+| `grafo/abox_catalogo.ttl` | 4 |
+| `ontologia/catalogo_metadados.ttl` | 5 |
+| `ontologia/catalogo_metadados.snapshot.ttl` | 5 |
+| `ontologia/catalogo_metadados.shapes.ttl` | 5 |
+| `docs/catalogo_metadados.ttl` | 6 |
+| `docs/1.0.0/catalogo_metadados.ttl` | 6 |
+| `docs/index.html` | 6 |
+| `diagramas/figura1_ontologia_referencia.svg` | 9 |
+| `diagramas/figura2_instancias.svg` | 9 |
+
+Cada fonte tem exatamente um gerador:
+
+```
+dados_brutos/*.csv  --parse_metadados.py-->  dados_prontos/metadados.csv
+                                                        |
+                                       gerar_abox.py    v
+                                             +--> grafo/abox_catalogo.ttl
+vocabulario.yml  --gerar_vocabulario.py-->  grafo/vocabulario_catalogo.ttl
+catalogo_metadados.tonto  --Tonto-->        ontologia/*.ttl
+```
+
+---
+
+## Antes de começar
+
+```bash
+pip install pyyaml    # passo 3
+pip install pylode    # passo 6
+pip install pyshacl   # passo 8, opcional
+```
+
+`parse_metadados.py` e `gerar_abox.py` usam apenas a biblioteca padrão do
+Python 3.
+
+Fora do Python:
+
+- **VS Code** com a extensão **`nemo-ufes.tonto-vscode`**. Atenção: existe
+  outra extensão chamada `Lenke.tonto`, cujo título é "Tonto (Legacy)". Ela
+  usa uma sintaxe antiga e falha neste modelo com o erro
+  `Expecting token of type 'EOF' but found 'ontology'`. É preciso a primeira.
+- A extensão **`Tonto Visualizer`**, para o passo 9.
+- Uma triple store com raciocínio OWL. O trabalho usou o **Stardog**.
+
+---
+
+## Passo 1 — Exportar o inventário do catálogo
+
+Abra `dados_brutos/consulta_inventario.sql`, substitua `<projeto>` e
+`<dataset>` e rode a consulta **uma vez para cada dataset**, salvando o
+resultado como CSV em `dados_brutos/`:
+
+| dataset | arquivo |
+|---|---|
+| `educacao_inep_dados_abertos` | `inventario_inep.csv` |
+| `educacao_fnde_dados_abertos` | `inventario_fnde.csv` |
+| `gold_acesso_ensino_superior` | `inventario_gold.csv` |
+
+A consulta devolve quatro colunas: `table_schema`, `table_name`,
+`description` e `ultima_modificacao`. A descrição vem entre aspas porque no
+BigQuery ela é uma *opção* da tabela, não uma coluna — o parser já trata isso.
+
+Os CSVs de 05/11/2026 estão versionados aqui, então **este passo só é
+necessário para atualizar o inventário**. Para reproduzir o trabalho como
+publicado, siga direto para o passo 2.
+
+## Passo 2 — Estruturar o inventário
+
+```bash
+python3 scripts/parse_metadados.py \
+    dados_brutos/inventario_inep.csv \
+    dados_brutos/inventario_fnde.csv \
+    dados_brutos/inventario_gold.csv \
+    -o dados_prontos/metadados.csv
+```
+
+Deve imprimir `105 tabelas -> dados_prontos/metadados.csv`.
+
+Confira o resultado contra os números abaixo. São eles que sustentam a
+análise do artigo, e qualquer divergência significa que o catálogo mudou
+desde 05/11/2026.
+
+| | |
+|---|---|
+| tabelas | 105 |
+| com descrição no padrão estruturado | 57 |
+| só texto livre, sem nenhum campo | 48 |
+| campo "Frequência de atualização" preenchido | 57 de 57 |
+| desses, dizendo "Não informado" | 48 |
+| tabelas que declaram periodicidade real | 9 |
+| variantes de grafia de campo | 6 |
+| campos fora do padrão previsto | 0 |
+
+Para conferir esses números a partir do CSV gerado:
+
+```bash
+python3 - <<'EOF'
+import csv
+L = list(csv.DictReader(open('dados_prontos/metadados.csv', encoding='utf-8')))
+e = [r for r in L if r['estruturada'] == 'sim']
+print('tabelas                ', len(L))
+print('estruturadas           ', len(e))
+print('so texto livre         ', len(L) - len(e))
+print('com periodicidade      ', sum(1 for r in e if r['frequencia_atualizacao']))
+print('  dizendo Nao informado', sum(1 for r in e
+      if r['frequencia_atualizacao'].strip().lower() == 'não informado'))
+print('com variantes de grafia', sum(1 for r in L if r['variantes_campo']))
+print('com campo nao previsto ', sum(1 for r in L if r['campos_nao_previstos']))
+EOF
+```
+
+## Passo 3 — Gerar os vocabulários controlados
+
+```bash
+python3 scripts/gerar_vocabulario.py vocabulario/vocabulario.yml \
+    -o grafo/vocabulario_catalogo.ttl
+```
+
+Deve imprimir `45 conceitos` — 30 de assunto, 8 de etapa de ensino e 7 de
+programa. O arquivo sai com 303 triplas.
+
+## Passo 4 — Gerar o A-box
+
+```bash
+python3 scripts/gerar_abox.py dados_prontos/metadados.csv \
+    -o grafo/abox_catalogo.ttl
+```
+
+São **278 triplas**: 1 catálogo, 3 conjuntos de dados, 8 tabelas, 7
+organizações, 3 períodos de referência, 6 relatores de origem, 7 de gestão e 7
+de tratamento, com as 8 tabelas divididas em 4 documentadas e 4
+subdocumentadas.
+
+## Passo 5 — Exportar a ontologia
+
+No VS Code, abra `modelo/catalogo_metadados.tonto` e confira que o painel de
+problemas está limpo. Depois rode, pela paleta de comandos
+(`Ctrl+Shift+P` / `Cmd+Shift+P`), apontando o diálogo de salvar para
+`ontologia/`:
+
+- `Tonto: Export to gUFO...` → `catalogo_metadados.ttl`
+- `Tonto: Export to gUFO with Snapshot Layer...` → `catalogo_metadados.snapshot.ttl` e `catalogo_metadados.shapes.ttl`
+
+Não deve haver mais de um arquivo `.tonto` na pasta aberta no VS Code: o Tonto
+varre o diretório inteiro, e dois modelos com o mesmo nome de ontologia
+produzem os erros `ontology-namespace-conflict` e `ontology-name-clash`.
+
+### Por que são dois exports
+
+O primeiro é a ontologia. O segundo acrescenta as restrições que a ontologia
+base deliberadamente omite — cardinalidade máxima e disjunção —, nas duas
+sintaxes: OWL no `.snapshot.ttl` e SHACL no `.shapes.ttl`.
+
+A distinção tem razão de ser. A multiplicidade do OntoUML vale **num
+instante**; a cardinalidade do OWL vale **ao longo de toda a existência** do
+indivíduo. Uma tabela pertence a um conjunto por vez, mas pode ter pertencido
+a outro antes, e por isso o limite superior não cabe na ontologia base. A
+camada de instantâneo é onde ele cabe, e serve a grafos de estado corrente —
+que é o caso deste.
+
+É também por isso que não há SHACL escrito à mão no projeto: as restrições
+não são um artefato paralelo mantido em paralelo ao modelo, são derivadas
+dele pelo próprio export.
+
+## Passo 6 — Montar o que vai ser publicado
+
+```bash
+cat ontologia/catalogo_metadados.ttl modelo/cabecalho.ttl > docs/catalogo_metadados.ttl
+cp docs/catalogo_metadados.ttl docs/1.0.0/catalogo_metadados.ttl
+cp ontologia/catalogo_metadados.snapshot.ttl grafo/vocabulario_catalogo.ttl docs/
+pylode docs/catalogo_metadados.ttl -o docs/index.html
+```
+
+A concatenação acrescenta ao export os metadados de publicação. Em Turtle é
+legítimo repetir declarações de prefixo e voltar a falar do mesmo sujeito mais
+adiante, então os dois blocos simplesmente se somam. A cópia para
+`docs/1.0.0/` é o que torna a `owl:versionIRI` resolvível.
+
+Confira que a concatenação ficou válida:
+
+```bash
+python3 -c "import rdflib; g=rdflib.Graph(); g.parse('docs/catalogo_metadados.ttl'); print(len(g),'triplas')"
+```
+
+## Passo 7 — Carregar na triple store
+
+Primeiro limpe o grafo de dados:
+
+```sparql
+DROP GRAPH <https://allancosta.github.io/catalogo-metadados/grafo>
+```
+
+No grafo de esquema (no Stardog, a propriedade `reasoning.schema.graphs`):
+
+- `gufo.ttl` — baixe de <http://purl.org/nemo/gufo>; a ontologia a importa,
+  e o Stardog não resolve `owl:imports` sozinho
+- `ontologia/catalogo_metadados.ttl`
+- `ontologia/catalogo_metadados.snapshot.ttl`
+- `grafo/vocabulario_catalogo.ttl`
+
+No grafo nomeado `https://allancosta.github.io/catalogo-metadados/grafo`:
+
+- `grafo/abox_catalogo.ttl`
+
+O total é de **1.206 triplas**, sem contar a gUFO importada.
+
+## Passo 8 — Rodar as consultas
+
+`consultas/consultas_catalogo.sparql` tem as cinco questões de competência e
+quatro demonstrações. Rode com o **raciocínio ligado**.
+
+A Demonstração B só devolve resultado com o raciocínio ligado, e é essa a
+razão de ela existir: o A-box não afirma que organização alguma é `Fonte`,
+`Gestora` ou `Tratadora`, nem que tabela alguma é `TabelaGerida`. Esses tipos
+são derivados do `rdfs:range` das mediações.
+
+No Stardog, a visualização do resultado exige que haja uma IRI selecionada —
+consulta que devolve só literais deixa o botão *Visualize* desabilitado.
+
+### Validar o A-box contra as formas SHACL (opcional)
+
+```bash
+pyshacl -s ontologia/catalogo_metadados.shapes.ttl -i rdfs -a \
+        -e ontologia/catalogo_metadados.ttl \
+        grafo/abox_catalogo.ttl
+```
+
+Deve responder `Conforms: True`.
+
+### Demonstrar o que a camada de instantâneo acrescenta (opcional)
+
+Carregue, num grafo à parte, uma única tripla afirmando que uma tabela é
+`TabelaDocumentada` **e** `TabelaSubdocumentada`. Com apenas a ontologia base
+carregada, a triple store aceita — a base só diz que `Tabela` é a união das
+duas. Com o `.snapshot.ttl` carregado, o mesmo grafo fica **inconsistente**,
+porque é ali que está o `owl:AllDisjointClasses`. Mesmo dado, dois resultados,
+e a diferença é exatamente a camada. Depois descarte o grafo de teste.
+
+## Passo 9 — Gerar as figuras
+
+### Figura 1 — a ontologia de referência
+
+Com a extensão **Tonto Visualizer** instalada, abra
+`modelo/catalogo_metadados.tonto` e rode o comando de visualização; o painel
+oferece exportar em SVG, que é o formato editável a entregar.
+
+O visualizador adota as cores do tema do VS Code. Para a figura sair clara,
+**troque o tema antes de exportar**: `Ctrl+K Ctrl+T` / `Cmd+K Cmd+T` e
+escolha um tema claro, como *Light+*. Exportado sob um tema escuro, o SVG sai
+com fundo `#1e1e1e` e texto claro, impróprio para impressão.
+
+Se por algum motivo o tema não afetar a exportação, a correção é uma
+substituição de texto no SVG:
+
+| de | para | o que é |
+|---|---|---|
+| `#1e1e1e` | `#FFFFFF` | fundo e contorno de texto |
+| `#252526` | `#F7F5F0` | fundo de marcadores |
+| `#e8e6e1` | `#1F1C17` | texto |
+| `#c9c4bb` | `#2A2A2A` | linhas e setas |
+| `#a29c91` | `#5A544A` | texto e linhas secundários |
+
+As demais cores do arquivo são os destaques de estereótipo e funcionam em
+fundo claro sem alteração.
+
+### Figura 2 — o recorte de instâncias
+
+A fonte é `diagramas/figura2_instancias.puml`, em PlantUML. Renderizar exige
+Graphviz, e a forma mais simples de obter o SVG sem instalar nada é colar o
+conteúdo do arquivo no servidor público <https://www.plantuml.com/plantuml> e
+baixar o resultado.
+
+Com instalação local:
+
+```bash
+java -jar plantuml.jar -tsvg diagramas/figura2_instancias.puml
+```
+
+Sem o Graphviz no caminho, o erro é `Cannot run program "dot"`; no macOS,
+`brew install graphviz` resolve.
+
+---
+
+## Os três scripts
+
+**`parse_metadados.py`** — o padrão de metadados do catálogo não é um esquema:
+é uma convenção escrita dentro do campo `description`, em texto livre. Este
+script o converte em colunas e, principalmente, registra o que **não coube**
+no padrão. É o instrumento de medição do trabalho.
+
+**`gerar_vocabulario.py`** — serializa o YAML em SKOS. A classificação dos
+conceitos é trabalho editorial dos autores; o script não decide nada. O
+aninhamento sob `narrower` vira `skos:broader`/`skos:narrower`, e o campo
+`tipo` de cada esquema é o que faz cada conceito satisfazer o `rdfs:range`
+que o Tonto gera — é ele que dispensa qualquer ajuste no OWL exportado.
+
+**`gerar_abox.py`** — mapeia o inventário para a ontologia. Duas regras nele
+carregam a tese do trabalho: `"Não informado"` não gera tripla, porque é
+ausência de declaração escrita como se fosse valor; e `"Nenhuma"` em partição
+não gera valores. O script também não afirma nenhum papel organizacional:
+isso é derivado pelo raciocinador.
+
+Os três têm comentário bloco a bloco explicando o que cada parte faz e por
+quê.
+
+---
+
+## Boas práticas de publicação
+
+O repositório segue
+[ontology-pub-bp](https://github.com/jpalmeida/ontology-pub-bp):
+
+| Prática | Onde |
+|---|---|
+| README e LICENSE na raiz | este arquivo e `LICENSE` |
+| Namespace com `#`, resolvível | `https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl#` |
+| `owl:versionIRI` e `owl:versionInfo` | `modelo/cabecalho.ttl`, versionamento semântico |
+| Versão resolvível | `docs/1.0.0/catalogo_metadados.ttl` |
+| `rdfs:label` e `rdfs:comment` em tudo | gerados pelo Tonto a partir dos comentários `///` do modelo |
+| `rdfs:isDefinedBy` nos elementos | gerado pelo Tonto |
+| Título, autoria, datas, idioma, licença, citação | `modelo/cabecalho.ttl` |
+| `vann:preferredNamespacePrefix` / `Uri` | gerado pelo Tonto e reafirmado no cabeçalho |
+| Documentação HTML com pyLODE | `docs/index.html` |
+| Publicação em GitHub Pages | branch `main`, pasta `/docs` |
+
+A IRI inclui o nome do arquivo (`catalogo_metadados.ttl#`) porque o GitHub
+Pages serve arquivos literalmente, sem negociação de conteúdo: sem a extensão,
+a IRI não resolveria. O guia recomenda registrar uma PURL e redirecioná-la
+para cá — se isso for feito depois, basta trocar o namespace em três lugares
+e regerar:
+
+- o `@namespace` em `modelo/catalogo_metadados.tonto`
+- os prefixos em `vocabulario/vocabulario.yml`
+- a constante `BASE` em `scripts/gerar_abox.py`
+
+### Para publicar
+
+1. Suba o repositório como `catalogo-metadados` na conta `AllanCosta`.
+2. Em *Settings → Pages*, escolha *Deploy from a branch*, branch `main`,
+   pasta `/docs`.
+3. Crie o arquivo `LICENSE`: no GitHub, *Add file → Create new file*, digite
+   `LICENSE` como nome e clique em *Choose a license template* → **Creative
+   Commons Attribution 4.0**. Precisa ser a mesma licença declarada em
+   `dcterms:license` no `modelo/cabecalho.ttl`.
+
+---
+
+## Ao final, o repositório deve conter
+
+```
+catalogo-metadados/
+├── README.md
+├── LICENSE                                      (passo 3 da publicação)
+├── modelo/
+│   ├── catalogo_metadados.tonto                 fonte
+│   └── cabecalho.ttl                            fonte
+├── vocabulario/
+│   └── vocabulario.yml                          fonte
+├── dados_brutos/
+│   ├── consulta_inventario.sql                  fonte
+│   └── inventario_{inep,fnde,gold}.csv          fonte
+├── dados_prontos/
+│   └── metadados.csv                            passo 2
+├── scripts/
+│   ├── parse_metadados.py                       fonte
+│   ├── gerar_vocabulario.py                     fonte
+│   └── gerar_abox.py                            fonte
+├── ontologia/
+│   ├── catalogo_metadados.ttl                   passo 5
+│   ├── catalogo_metadados.snapshot.ttl          passo 5
+│   └── catalogo_metadados.shapes.ttl            passo 5
+├── grafo/
+│   ├── vocabulario_catalogo.ttl                 passo 3
+│   └── abox_catalogo.ttl                        passo 4
+├── consultas/
+│   └── consultas_catalogo.sparql                fonte
+├── diagramas/
+│   ├── figura1_ontologia_referencia.svg         passo 9
+│   ├── figura2_instancias.puml                  fonte
+│   └── figura2_instancias.svg                   passo 9
+└── docs/
+    ├── index.html                               passo 6
+    ├── catalogo_metadados.ttl                   passo 6
+    ├── catalogo_metadados.snapshot.ttl          passo 6
+    ├── vocabulario_catalogo.ttl                 passo 6
+    └── 1.0.0/catalogo_metadados.ttl             passo 6
+```
