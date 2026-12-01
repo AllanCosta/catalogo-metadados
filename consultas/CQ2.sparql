@@ -1,0 +1,25 @@
+
+# =====================================================================
+# CQ2 - Quais tabelas tratam de um determinado assunto e a que etapas de
+#       ensino se referem?
+# O assunto consultado e um conceito de topo; skos:broader* alcanca os
+# conceitos mais especificos sob ele.
+# =====================================================================
+
+PREFIX cat:  <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl#>
+PREFIX voc:  <https://allancosta.github.io/catalogo-metadados/vocabulario_catalogo.ttl#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+
+SELECT ?identificador ?assunto ?etapa
+FROM <https://allancosta.github.io/catalogo-metadados/grafo>
+WHERE {
+  ?tabela cat:Tabela.assunto ?a ;
+          cat:Tabela.identificador ?identificador .
+  ?a skos:broader* voc:censoCadastro ;
+     skos:prefLabel ?assunto .
+  OPTIONAL {
+    ?tabela cat:Tabela.etapaDeEnsino ?e .
+    ?e skos:prefLabel ?etapa
+  }
+}
+ORDER BY ?identificador ?assunto

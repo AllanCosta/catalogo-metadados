@@ -1,0 +1,23 @@
+
+# =====================================================================
+# CQ5 - Quais tabelas estao com metadados incompletos?
+# Criterio de completude: declarar periodicidade com valor real, declarar
+# gestora e ter descricao. A leitura de mundo fechado e feita pela
+# consulta, porque em OWL a ausencia de uma afirmacao nao significa que
+# ela seja falsa.
+# =====================================================================
+
+PREFIX cat: <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl#>
+
+SELECT ?identificador ?temDescricao ?temPeriodicidade ?temGestora
+FROM <https://allancosta.github.io/catalogo-metadados/grafo>
+WHERE {
+  ?tabela a cat:Tabela ;
+          cat:Tabela.identificador ?identificador .
+  BIND(EXISTS { ?tabela cat:Tabela.descricao ?d } AS ?temDescricao)
+  BIND(EXISTS { ?tabela cat:Tabela.periodicidadeDeclarada ?p } AS ?temPeriodicidade)
+  BIND(EXISTS { ?g cat:GestaoDeDados.tabelaGerida ?tabela } AS ?temGestora)
+  FILTER(!?temDescricao || !?temPeriodicidade || !?temGestora)
+}
+ORDER BY ?identificador
+

@@ -1,0 +1,24 @@
+
+
+# =====================================================================
+# CQ3 - Qual e a periodicidade de atualizacao de uma tabela e sua data de
+#       ultima atualizacao?
+# A periodicidade ausente e o caso que o catalogo escreve como
+# "Nao informado"; aqui ela simplesmente nao tem valor.
+# =====================================================================
+
+PREFIX cat:  <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+
+SELECT ?identificador ?periodicidade ?ultimaModificacao
+FROM <https://allancosta.github.io/catalogo-metadados/grafo>
+WHERE {
+  ?tabela a cat:Tabela ;
+          cat:Tabela.identificador ?identificador .
+  OPTIONAL {
+    ?tabela cat:Tabela.periodicidadeDeclarada ?p .
+    ?p rdfs:label ?periodicidade
+  }
+  OPTIONAL { ?tabela cat:Tabela.ultimaModificacao ?ultimaModificacao }
+}
+ORDER BY ?identificador

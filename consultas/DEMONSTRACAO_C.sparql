@@ -1,0 +1,20 @@
+
+# =====================================================================
+# Demonstracao C - Desmembramento da cadeia achatada.
+# No catalogo, a gestora da tabela inep_docente e a cadeia "Ministerio da
+# Educacao/Secretaria de Educacao Profissional e Tecnologica (SETEC)".
+# No grafo sao duas organizacoes e uma relacao entre elas.
+# =====================================================================
+
+PREFIX cat: <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl#>
+
+SELECT ?gestora ?nomeGestora ?organizacaoSuperior
+FROM <https://allancosta.github.io/catalogo-metadados/grafo>
+WHERE {
+  ?g cat:GestaoDeDados.tabelaGerida ?tabela ;
+     cat:GestaoDeDados.organizacaoGestora ?org .
+  ?tabela cat:Tabela.identificador "educacao_inep_dados_abertos.inep_docente" .
+  ?org cat:Organizacao.sigla ?gestora ;
+       cat:Organizacao.nome ?nomeGestora .
+  OPTIONAL { ?superior cat:Organizacao.temUnidade ?org ; cat:Organizacao.sigla ?organizacaoSuperior }
+}
