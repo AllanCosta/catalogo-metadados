@@ -66,16 +66,19 @@ ponta a ponta a partir do que está versionado aqui.
 | `diagramas/figura1_modelo.svg` | 9 |
 | `diagramas/figura2_instancias.svg` | 9 |
 
-Cada fonte tem exatamente um gerador:
+Cada artefato gerado tem exatamente uma fonte e exatamente um gerador:
 
-```
-dados_brutos/*.csv  --parse_metadados.py-->  dados_prontos/metadados.csv
-                                                        |
-                                       gerar_abox.py    v
-                                             +--> grafo/abox_catalogo.ttl
-vocabulario.yml  --gerar_vocabulario.py-->  grafo/vocabulario_catalogo.ttl
-catalogo_metadados.tonto  --Tonto-->        ontologia/*.ttl
-```
+| Fonte | Gerador | Artefato |
+|---|---|---|
+| `dados_brutos/inventario_*.csv` | `scripts/parse_metadados.py` (passo 2) | `dados_prontos/metadados.csv` |
+| `dados_prontos/metadados.csv` | `scripts/gerar_abox.py` (passo 4) | `grafo/abox_catalogo.ttl` |
+| `vocabulario/vocabulario.yml` | `scripts/gerar_vocabulario.py` (passo 3) | `grafo/vocabulario_catalogo.ttl` |
+| `modelo/catalogo_metadados.tonto` | extensão Tonto do VS Code (passo 5) | `ontologia/*.ttl` |
+
+As três últimas linhas são conversões diretas: uma fonte entra, um artefato
+sai. A única cadeia de dois passos é a dos CSVs — o inventário exportado do
+BigQuery passa primeiro pelo parser, que o normaliza em um único CSV
+estruturado, e é esse CSV, não os brutos, que alimenta o A-box.
 
 ---
 
