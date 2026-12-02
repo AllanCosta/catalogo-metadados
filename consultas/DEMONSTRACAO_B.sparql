@@ -1,10 +1,7 @@
-
-# =====================================================================
 # Demonstracao B - Papeis inferidos.
 # O A-box nao afirma que nenhuma organizacao e Fonte, Gestora ou
 # Tratadora, nem que nenhuma tabela e Gerida ou Tratada: esses tipos vem
 # do rdfs:range das mediacoes. Sem reasoning a consulta volta vazia.
-# =====================================================================
 
 PREFIX cat: <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl#>
 
@@ -15,4 +12,3 @@ WHERE {
   VALUES ?papel { cat:Fonte cat:Gestora cat:Tratadora }
 }
 ORDER BY ?sigla ?papel
-

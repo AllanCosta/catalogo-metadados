@@ -1,11 +1,7 @@
-
-
-# =====================================================================
 # CQ4 - Quais organizacoes se relacionam com tabelas sobre um mesmo
 #       assunto, e em que papel?
 # Atravessa os tres relatores e os dois niveis: gestora e tratadora
 # pendem da tabela, fonte pende do conjunto que a contem.
-# =====================================================================
 
 PREFIX cat:  <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl#>
 PREFIX voc:  <https://allancosta.github.io/catalogo-metadados/vocabulario_catalogo.ttl#>
@@ -33,4 +29,3 @@ WHERE {
   ?org cat:Organizacao.sigla ?sigla .
 }
 ORDER BY ?sigla ?papel
-

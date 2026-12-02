@@ -1,18 +1,9 @@
-# Consultas das questoes de competencia da ontologia catalogo_metadados.
-# Executar no Stardog com Reasoning ligado.
-# Todas usam FROM <https://allancosta.github.io/catalogo-metadados/grafo>.
-#
-# A fonte e declarada no conjunto de dados, nao na tabela: as consultas que
-# precisam dela atravessam a relacao de composicao.
-
-# =====================================================================
 # CQ1 - Quais tabelas estao sob a gestao de uma determinada organizacao
 #       e qual seu periodo de cobertura?
-# =====================================================================
 
 PREFIX cat: <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl#>
 
-SELECT ?identificador ?anoInicial ?anoFinal ?dataDeCorte
+SELECT (?identificador AS ?nome_tabela) ?anoInicial ?anoFinal ?dataDeCorte
 FROM <https://allancosta.github.io/catalogo-metadados/grafo>
 WHERE {
   ?gestao a cat:GestaoDeDados ;
@@ -28,4 +19,3 @@ WHERE {
   }
 }
 ORDER BY ?identificador
-

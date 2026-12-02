@@ -1,14 +1,9 @@
-
-
-# =====================================================================
 # CQ3 - Qual e a periodicidade de atualizacao de uma tabela e sua data de
 #       ultima atualizacao?
 # A periodicidade ausente e o caso que o catalogo escreve como
 # "Nao informado"; aqui ela simplesmente nao tem valor.
-# =====================================================================
 
-PREFIX cat:  <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl#>
-PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX cat: <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl#>
 
 SELECT ?identificador ?periodicidade ?ultimaModificacao
 FROM <https://allancosta.github.io/catalogo-metadados/grafo>
@@ -17,7 +12,10 @@ WHERE {
           cat:Tabela.identificador ?identificador .
   OPTIONAL {
     ?tabela cat:Tabela.periodicidadeDeclarada ?p .
-    ?p rdfs:label ?periodicidade
+    # O nome do valor vem da IRI, e nao do rdfs:label, que esta na ontologia
+    # e portanto fora do grafo de dados que esta consulta percorre. Mesmo
+    # tratamento dado a camada nas demonstracoes A e D.
+    BIND(STRAFTER(STR(?p), "Periodicidade.") AS ?periodicidade)
   }
   OPTIONAL { ?tabela cat:Tabela.ultimaModificacao ?ultimaModificacao }
 }

@@ -123,7 +123,7 @@ campo que imponha unidade comum.""" ;
           owl:onProperty catalogo_metadados:PeriodoDeReferencia.dataDeCorte ;
           owl:maxCardinality "1"^^xsd:nonNegativeInteger ] .
 
-catalogo_metadados:Assunto a rdfs:Datatype ;
+catalogo_metadados:Assunto a owl:Class, gufo:AbstractIndividualType ;
     rdfs:label "Assunto" ;
     rdfs:comment """Assunto tratado por uma tabela. Indivíduo abstrato de vocabulário
 controlado: os conceitos e sua hierarquia são mantidos como esquema SKOS
@@ -131,21 +131,33 @@ em artefato próprio, fora da ontologia de domínio, porque o vocabulário
 evolui independentemente dela e a organização já o mantém em documentação
 paralela ao catálogo. Não é enumeração porque o conjunto é aberto.""" ;
     rdfs:isDefinedBy <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl> ;
-    owl:equivalentClass rdfs:Literal .
+    rdfs:subClassOf
+        gufo:QualityValue,
+        [ a owl:Restriction ;
+          owl:onProperty catalogo_metadados:Assunto.codigo ;
+          owl:cardinality "1"^^xsd:nonNegativeInteger ] .
 
-catalogo_metadados:EtapaDeEnsino a rdfs:Datatype ;
+catalogo_metadados:EtapaDeEnsino a owl:Class, gufo:AbstractIndividualType ;
     rdfs:label "EtapaDeEnsino" ;
     rdfs:comment """Etapa ou modalidade de ensino a que os dados se referem, de vocabulário
 controlado mantido como esquema SKOS em artefato próprio.""" ;
     rdfs:isDefinedBy <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl> ;
-    owl:equivalentClass rdfs:Literal .
+    rdfs:subClassOf
+        gufo:QualityValue,
+        [ a owl:Restriction ;
+          owl:onProperty catalogo_metadados:EtapaDeEnsino.codigo ;
+          owl:cardinality "1"^^xsd:nonNegativeInteger ] .
 
-catalogo_metadados:Programa a rdfs:Datatype ;
+catalogo_metadados:Programa a owl:Class, gufo:AbstractIndividualType ;
     rdfs:label "Programa" ;
     rdfs:comment """Programa, exame ou política pública de que a tabela trata, de vocabulário
 controlado mantido como esquema SKOS em artefato próprio.""" ;
     rdfs:isDefinedBy <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl> ;
-    owl:equivalentClass rdfs:Literal .
+    rdfs:subClassOf
+        gufo:QualityValue,
+        [ a owl:Restriction ;
+          owl:onProperty catalogo_metadados:Programa.codigo ;
+          owl:cardinality "1"^^xsd:nonNegativeInteger ] .
 
 catalogo_metadados:Catalogo a owl:Class, gufo:Kind ;
     rdfs:label "Catalogo" ;
@@ -364,6 +376,30 @@ quando esse ano está coberto apenas parcialmente.""" ;
     rdfs:range xsd:date ;
     rdfs:subPropertyOf gufo:hasValueComponent .
 
+catalogo_metadados:Assunto.codigo a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "codigo" ;
+    rdfs:comment "Identificador do conceito no esquema SKOS correspondente." ;
+    rdfs:isDefinedBy <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl> ;
+    rdfs:domain catalogo_metadados:Assunto ;
+    rdfs:range xsd:string ;
+    rdfs:subPropertyOf gufo:hasValueComponent .
+
+catalogo_metadados:EtapaDeEnsino.codigo a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "codigo" ;
+    rdfs:comment "Identificador do conceito no esquema SKOS correspondente." ;
+    rdfs:isDefinedBy <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl> ;
+    rdfs:domain catalogo_metadados:EtapaDeEnsino ;
+    rdfs:range xsd:string ;
+    rdfs:subPropertyOf gufo:hasValueComponent .
+
+catalogo_metadados:Programa.codigo a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "codigo" ;
+    rdfs:comment "Identificador do conceito no esquema SKOS correspondente." ;
+    rdfs:isDefinedBy <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl> ;
+    rdfs:domain catalogo_metadados:Programa ;
+    rdfs:range xsd:string ;
+    rdfs:subPropertyOf gufo:hasValueComponent .
+
 catalogo_metadados:Catalogo.nome a owl:DatatypeProperty, owl:FunctionalProperty ;
     rdfs:label "nome" ;
     rdfs:comment "Identificador do catálogo no ambiente de publicação." ;
@@ -437,7 +473,7 @@ catalogo_metadados:Tabela.ultimaModificacao a owl:DatatypeProperty ;
     rdfs:range xsd:dateTime ;
     rdfs:subPropertyOf gufo:hasQualityValue .
 
-catalogo_metadados:Tabela.assunto a owl:DatatypeProperty ;
+catalogo_metadados:Tabela.assunto a owl:ObjectProperty ;
     rdfs:label "assunto" ;
     rdfs:comment """Assunto tratado pela tabela. O valor vem do vocabulário controlado
 de assuntos (esquema SKOS), e não de texto livre. Metadado inexistente
@@ -445,9 +481,9 @@ no catálogo atual: proposta de evolução do padrão.""" ;
     rdfs:isDefinedBy <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl> ;
     rdfs:domain catalogo_metadados:Tabela ;
     rdfs:range catalogo_metadados:Assunto ;
-    rdfs:subPropertyOf gufo:hasQualityValue .
+    rdfs:subPropertyOf gufo:hasReifiedQualityValue .
 
-catalogo_metadados:Tabela.etapaDeEnsino a owl:DatatypeProperty ;
+catalogo_metadados:Tabela.etapaDeEnsino a owl:ObjectProperty ;
     rdfs:label "etapaDeEnsino" ;
     rdfs:comment """Etapa ou modalidade de ensino a que os dados se referem, segundo
 vocabulário controlado. Admite mais de um valor quando a tabela
@@ -455,9 +491,9 @@ trata da transição entre etapas. Proposta de evolução do padrão.""" ;
     rdfs:isDefinedBy <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl> ;
     rdfs:domain catalogo_metadados:Tabela ;
     rdfs:range catalogo_metadados:EtapaDeEnsino ;
-    rdfs:subPropertyOf gufo:hasQualityValue .
+    rdfs:subPropertyOf gufo:hasReifiedQualityValue .
 
-catalogo_metadados:Tabela.programa a owl:DatatypeProperty ;
+catalogo_metadados:Tabela.programa a owl:ObjectProperty ;
     rdfs:label "programa" ;
     rdfs:comment """Programa, exame ou política pública de que a tabela trata, segundo
 vocabulário controlado. A organização já mantém essa taxonomia em
@@ -468,7 +504,7 @@ Proposta de evolução do padrão.""" ;
     rdfs:isDefinedBy <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl> ;
     rdfs:domain catalogo_metadados:Tabela ;
     rdfs:range catalogo_metadados:Programa ;
-    rdfs:subPropertyOf gufo:hasQualityValue .
+    rdfs:subPropertyOf gufo:hasReifiedQualityValue .
 
 catalogo_metadados:Tabela.coberturaTemporal a owl:ObjectProperty ;
     rdfs:label "coberturaTemporal" ;

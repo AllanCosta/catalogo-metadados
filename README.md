@@ -172,7 +172,7 @@ python3 scripts/gerar_vocabulario.py vocabulario/vocabulario.yml \
 ```
 
 Deve imprimir `45 conceitos` — 30 de assunto, 8 de etapa de ensino e 7 de
-programa. O arquivo sai com 303 triplas.
+programa. O arquivo sai com 348 triplas.
 
 ## Passo 4 — Gerar o A-box
 
@@ -292,14 +292,14 @@ Resultado esperado:
 ```
   278  docs/abox_catalogo.ttl
    78  docs/catalogo_metadados.snapshot.ttl
-  560  docs/catalogo_metadados.ttl
-  303  docs/vocabulario_catalogo.ttl
+  599  docs/catalogo_metadados.ttl
+  348  docs/vocabulario_catalogo.ttl
   278  grafo/abox_catalogo.ttl
-  303  grafo/vocabulario_catalogo.ttl
-  247  ontologia/catalogo_metadados.shapes.ttl
+  348  grafo/vocabulario_catalogo.ttl
+  283  ontologia/catalogo_metadados.shapes.ttl
    78  ontologia/catalogo_metadados.snapshot.ttl
-  545  ontologia/catalogo_metadados.ttl
- 1203  TOTAL que vai para a triple store, sem a gUFO importada
+  584  ontologia/catalogo_metadados.ttl
+ 1287  TOTAL que vai para a triple store, sem a gUFO importada
 ```
 
 `docs/catalogo_metadados.ttl` tem 15 triplas a mais que o export em
@@ -307,7 +307,7 @@ Resultado esperado:
 O `.shapes.ttl` não entra no total porque é SHACL, usado na validação do
 passo 8, e não conhecimento a ser carregado.
 
-O total é 1.203 e não 1.204 porque o script conta triplas **distintas**: a
+O total é 1.287 e não 1.288 porque o script conta triplas **distintas**: a
 tripla `dcterms:description a owl:AnnotationProperty` é emitida tanto no
 export da ontologia quanto no da camada de instantâneo, e ao unir os grafos
 ela vira uma só.
@@ -365,18 +365,17 @@ Deve devolver `0`.
 
 ### 7.3 Carregar o esquema
 
-Quatro arquivos, todos no grafo `tag:stardog:api:context:schema`:
+Três arquivos, todos no grafo `tag:stardog:api:context:schema`:
 
-| arquivo | triplas |
-|---|---|
-| `ontologia/gufo.ttl` | — |
-| `ontologia/catalogo_metadados.ttl` | 545 |
-| `ontologia/catalogo_metadados.snapshot.ttl` | 78 |
-| `grafo/vocabulario_catalogo.ttl` | 303 |
+| arquivo |
+|---|
+| `ontologia/gufo.ttl` |
+| `ontologia/catalogo_metadados.ttl` |
+| `ontologia/catalogo_metadados.snapshot.ttl` |
 
 No Studio, use a função de carregar dados do banco, selecione o arquivo e
 informe `tag:stardog:api:context:schema` no campo de grafo de destino. Repita
-para os quatro. Se o campo de grafo não for preenchido, o arquivo vai para o
+para os três. Se o campo de grafo não for preenchido, o arquivo vai para o
 grafo padrão e o raciocinador não o enxerga.
 
 Não carregue o `catalogo_metadados.shapes.ttl` aqui: ele é SHACL, usado na
@@ -384,13 +383,20 @@ validação do passo 8, e não conhecimento a ser raciocinado.
 
 ### 7.4 Carregar o A-box
 
-Um arquivo, em grafo próprio:
+Dois arquivos, no grafo de dados
+`https://allancosta.github.io/catalogo-metadados/grafo`:
 
-| arquivo | triplas | grafo de destino |
-|---|---|---|
-| `grafo/abox_catalogo.ttl` | 278 | `https://allancosta.github.io/catalogo-metadados/grafo` |
+| arquivo |
+|---|
+| `grafo/abox_catalogo.ttl` |
+| `grafo/vocabulario_catalogo.ttl` |
 
-Separar os dados do esquema é o que permite recarregar só o A-box depois, com
+O vocabulário vai aqui, e não no grafo de esquema, porque seus conceitos são
+indivíduos, e não axiomas: as consultas os percorrem lado a lado com o A-box.
+Carregado no grafo de esquema, ele fica fora do alcance do `FROM` das
+consultas, e a CQ2 e a CQ4 voltam vazias.
+
+Separar os dados do esquema é o que permite recarregar só os dados depois, com
 um `DROP GRAPH <https://allancosta.github.io/catalogo-metadados/grafo>`, sem
 mexer na ontologia.
 
@@ -402,18 +408,13 @@ WHERE { GRAPH ?g { ?s ?p ?o } }
 GROUP BY ?g
 ```
 
-Resultado esperado:
+Devem aparecer dois grafos: `stardog:context:schema`, com a gUFO, a ontologia
+e a camada de instantâneo; e
+`https://allancosta.github.io/catalogo-metadados/grafo`, com o A-box e o
+vocabulário.
 
-```
-stardog:context:schema                                   1687
-https://allancosta.github.io/catalogo-metadados/grafo     278
-```
-
-São dois grafos: o de esquema, com a ontologia, a camada de instantâneo, o
-vocabulário e a gUFO; e o de dados, com o A-box.
-
-O **278** do grafo de dados deve bater exatamente. O do esquema pode variar
-um pouco, porque depende da versão da gUFO que você baixou no passo 7.1.
+A soma do grafo de dados tem de bater com a soma dos dois arquivos que você
+carregou nele, conferida no passo 6. A do esquema depende da versão da gUFO.
 
 ### 7.6 Ligar o raciocínio
 

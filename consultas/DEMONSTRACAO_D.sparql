@@ -1,10 +1,6 @@
-
-
-# =====================================================================
 # Demonstracao D - A camada explica a cardinalidade da fonte.
 # Nas camadas de origem o conjunto tem uma fonte; na camada de consumo
 # tem varias, porque reune tabelas de origens distintas.
-# =====================================================================
 
 PREFIX cat: <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl#>
 

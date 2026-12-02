@@ -30,6 +30,30 @@ catalogo_metadados_ttl-shapes:PeriodoDeReferencia a sh:NodeShape ;
           sh:maxCount 1 ;
           sh:datatype xsd:date ] .
 
+catalogo_metadados_ttl-shapes:Assunto a sh:NodeShape ;
+    sh:targetClass catalogo_metadados:Assunto ;
+    sh:property [ sh:path catalogo_metadados:Assunto.codigo ;
+                  sh:name "codigo" ;
+                  sh:minCount 1 ;
+                  sh:maxCount 1 ;
+                  sh:datatype xsd:string ] .
+
+catalogo_metadados_ttl-shapes:EtapaDeEnsino a sh:NodeShape ;
+    sh:targetClass catalogo_metadados:EtapaDeEnsino ;
+    sh:property [ sh:path catalogo_metadados:EtapaDeEnsino.codigo ;
+                  sh:name "codigo" ;
+                  sh:minCount 1 ;
+                  sh:maxCount 1 ;
+                  sh:datatype xsd:string ] .
+
+catalogo_metadados_ttl-shapes:Programa a sh:NodeShape ;
+    sh:targetClass catalogo_metadados:Programa ;
+    sh:property [ sh:path catalogo_metadados:Programa.codigo ;
+                  sh:name "codigo" ;
+                  sh:minCount 1 ;
+                  sh:maxCount 1 ;
+                  sh:datatype xsd:string ] .
+
 catalogo_metadados_ttl-shapes:Catalogo a sh:NodeShape ;
     sh:targetClass catalogo_metadados:Catalogo ;
     sh:property
@@ -92,6 +116,15 @@ catalogo_metadados_ttl-shapes:Tabela a sh:NodeShape ;
           sh:name "ultimaModificacao" ;
           sh:maxCount 1 ;
           sh:or ( [ sh:datatype xsd:dateTime ] [ sh:datatype xsd:dateTimeStamp ] ) ],
+        [ sh:path catalogo_metadados:Tabela.assunto ;
+          sh:name "assunto" ;
+          sh:class catalogo_metadados:Assunto ],
+        [ sh:path catalogo_metadados:Tabela.etapaDeEnsino ;
+          sh:name "etapaDeEnsino" ;
+          sh:class catalogo_metadados:EtapaDeEnsino ],
+        [ sh:path catalogo_metadados:Tabela.programa ;
+          sh:name "programa" ;
+          sh:class catalogo_metadados:Programa ],
         [ sh:path catalogo_metadados:Tabela.coberturaTemporal ;
           sh:name "coberturaTemporal" ;
           sh:maxCount 1 ;

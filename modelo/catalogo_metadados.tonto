@@ -45,15 +45,24 @@ datatype PeriodoDeReferencia {
 /// em artefato próprio, fora da ontologia de domínio, porque o vocabulário
 /// evolui independentemente dela e a organização já o mantém em documentação
 /// paralela ao catálogo. Não é enumeração porque o conjunto é aberto.
-datatype Assunto
+datatype Assunto {
+    /// Identificador do conceito no esquema SKOS correspondente.
+    codigo: const string
+}
 
 /// Etapa ou modalidade de ensino a que os dados se referem, de vocabulário
 /// controlado mantido como esquema SKOS em artefato próprio.
-datatype EtapaDeEnsino
+datatype EtapaDeEnsino {
+    /// Identificador do conceito no esquema SKOS correspondente.
+    codigo: const string
+}
 
 /// Programa, exame ou política pública de que a tabela trata, de vocabulário
 /// controlado mantido como esquema SKOS em artefato próprio.
-datatype Programa
+datatype Programa {
+    /// Identificador do conceito no esquema SKOS correspondente.
+    codigo: const string
+}
 
 /// Acervo de conjuntos de dados publicados num mesmo ambiente, sob uma mesma
 /// curadoria. É o catálogo de dados propriamente dito.

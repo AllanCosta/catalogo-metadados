@@ -1,10 +1,7 @@
-
-# =====================================================================
 # Demonstracao A - Origem alcancada por navegacao, nao por declaracao.
 # Nenhuma tabela declara fonte: a fonte e do conjunto que a contem. A
 # consulta recupera a origem de uma tabela que nao declara metadado algum.
 # As tres grafias do INEP no catalogo apontam para esta unica IRI.
-# =====================================================================
 
 PREFIX cat: <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl#>
 
@@ -20,5 +17,4 @@ WHERE {
   ?o cat:Organizacao.sigla ?fonte .
   BIND(STRAFTER(STR(?c), "Camada.") AS ?camada)
 }
-ORDER BY ?identificador ?fonte 
-
+ORDER BY ?identificador ?fonte
