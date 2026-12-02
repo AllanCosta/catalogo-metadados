@@ -6,7 +6,7 @@
 
 PREFIX cat: <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl#>
 
-SELECT ?identificador ?temDescricao ?temPeriodicidade ?temGestora
+SELECT (?identificador AS ?nome_tabela) ?temDescricao ?temPeriodicidade ?temGestora
 FROM <https://allancosta.github.io/catalogo-metadados/grafo>
 WHERE {
   ?tabela a cat:Tabela ;

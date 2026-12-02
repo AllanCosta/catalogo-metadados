@@ -5,7 +5,7 @@
 
 PREFIX cat: <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl#>
 
-SELECT ?identificador ?conjunto ?camada ?fonte
+SELECT (?identificador AS ?nome_tabela) ?conjunto ?camada ?fonte
 FROM <https://allancosta.github.io/catalogo-metadados/grafo>
 WHERE {
   ?tabela cat:Tabela.identificador ?identificador .

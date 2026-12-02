@@ -7,7 +7,7 @@ PREFIX cat:  <https://allancosta.github.io/catalogo-metadados/catalogo_metadados
 PREFIX voc:  <https://allancosta.github.io/catalogo-metadados/vocabulario_catalogo.ttl#>
 PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
 
-SELECT ?identificador ?assunto ?etapa
+SELECT (?identificador AS ?nome_tabela) ?assunto ?etapa
 FROM <https://allancosta.github.io/catalogo-metadados/grafo>
 WHERE {
   ?tabela cat:Tabela.assunto ?a ;

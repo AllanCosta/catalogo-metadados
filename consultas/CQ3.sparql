@@ -5,7 +5,7 @@
 
 PREFIX cat: <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl#>
 
-SELECT ?identificador ?periodicidade ?ultimaModificacao
+SELECT (?identificador AS ?nome_tabela) ?periodicidade ?ultimaModificacao
 FROM <https://allancosta.github.io/catalogo-metadados/grafo>
 WHERE {
   ?tabela a cat:Tabela ;

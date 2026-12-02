@@ -12,7 +12,7 @@
 
 PREFIX cat: <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl#>
 
-SELECT ?identificador ?anoInicial ?anoFinal ?dataDeCorte
+SELECT (?identificador AS ?nome_tabela) ?anoInicial ?anoFinal ?dataDeCorte
 FROM <https://allancosta.github.io/catalogo-metadados/grafo>
 WHERE {
   ?gestao a cat:GestaoDeDados ;
@@ -30,6 +30,7 @@ WHERE {
 ORDER BY ?identificador
 
 
+
 # =====================================================================
 # CQ2 - Quais tabelas tratam de um determinado assunto e a que etapas de
 #       ensino se referem?
@@ -41,7 +42,7 @@ PREFIX cat:  <https://allancosta.github.io/catalogo-metadados/catalogo_metadados
 PREFIX voc:  <https://allancosta.github.io/catalogo-metadados/vocabulario_catalogo.ttl#>
 PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
 
-SELECT ?identificador ?assunto ?etapa
+SELECT (?identificador AS ?nome_tabela) ?assunto ?etapa
 FROM <https://allancosta.github.io/catalogo-metadados/grafo>
 WHERE {
   ?tabela cat:Tabela.assunto ?a ;
@@ -65,7 +66,7 @@ ORDER BY ?identificador ?assunto
 
 PREFIX cat: <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl#>
 
-SELECT ?identificador ?periodicidade ?ultimaModificacao
+SELECT (?identificador AS ?nome_tabela) ?periodicidade ?ultimaModificacao
 FROM <https://allancosta.github.io/catalogo-metadados/grafo>
 WHERE {
   ?tabela a cat:Tabela ;
@@ -127,7 +128,7 @@ ORDER BY ?sigla ?papel
 
 PREFIX cat: <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl#>
 
-SELECT ?identificador ?temDescricao ?temPeriodicidade ?temGestora
+SELECT (?identificador AS ?nome_tabela) ?temDescricao ?temPeriodicidade ?temGestora
 FROM <https://allancosta.github.io/catalogo-metadados/grafo>
 WHERE {
   ?tabela a cat:Tabela ;
@@ -149,7 +150,7 @@ ORDER BY ?identificador
 
 PREFIX cat: <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl#>
 
-SELECT ?identificador ?conjunto ?camada ?fonte
+SELECT (?identificador AS ?nome_tabela) ?conjunto ?camada ?fonte
 FROM <https://allancosta.github.io/catalogo-metadados/grafo>
 WHERE {
   ?tabela cat:Tabela.identificador ?identificador .
@@ -162,6 +163,7 @@ WHERE {
   BIND(STRAFTER(STR(?c), "Camada.") AS ?camada)
 }
 ORDER BY ?identificador ?fonte
+
 
 
 # =====================================================================
