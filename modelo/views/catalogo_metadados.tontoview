@@ -35,88 +35,88 @@
   },
   "nodes": {
     "catalogo_metadados::Periodicidade": {
-      "x": 1104,
-      "y": 632
+      "x": 712,
+      "y": 784
     },
     "catalogo_metadados::Camada": {
-      "x": 1104,
-      "y": 448
+      "x": 712,
+      "y": 608
     },
     "catalogo_metadados::PeriodoDeReferencia": {
-      "x": 1040,
-      "y": 768
+      "x": 896,
+      "y": 480
     },
     "catalogo_metadados::Assunto": {
-      "x": 1104,
-      "y": 248
+      "x": 928,
+      "y": 600
     },
     "catalogo_metadados::EtapaDeEnsino": {
-      "x": 1104,
-      "y": 384
+      "x": 928,
+      "y": 688
     },
     "catalogo_metadados::Programa": {
-      "x": 1104,
-      "y": 312
+      "x": 928,
+      "y": 784
     },
     "catalogo_metadados::Catalogo": {
-      "x": 1112,
+      "x": 952,
       "y": 48
     },
     "catalogo_metadados::ConjuntoDeDados": {
-      "x": 832,
+      "x": 656,
       "y": 40
     },
     "catalogo_metadados::Tabela": {
-      "x": 144,
-      "y": -32
+      "x": -232,
+      "y": -24
     },
     "catalogo_metadados::Organizacao": {
-      "x": 624,
-      "y": 736
+      "x": 288,
+      "y": 632
     },
     "catalogo_metadados::Fonte": {
-      "x": 576,
-      "y": 536
+      "x": 208,
+      "y": 448
     },
     "catalogo_metadados::Gestora": {
-      "x": 336,
-      "y": 872
+      "x": -32,
+      "y": 784
     },
     "catalogo_metadados::Tratadora": {
-      "x": 152,
-      "y": 944
+      "x": -216,
+      "y": 856
     },
     "catalogo_metadados::ConjuntoOriginado": {
-      "x": 840,
-      "y": 264
+      "x": 672,
+      "y": 312
     },
     "catalogo_metadados::TabelaGerida": {
-      "x": 336,
-      "y": 536
+      "x": -32,
+      "y": 448
     },
     "catalogo_metadados::TabelaTratada": {
-      "x": 152,
-      "y": 536
+      "x": -216,
+      "y": 448
     },
     "catalogo_metadados::OrigemDeDados": {
-      "x": 848,
-      "y": 536
+      "x": 552,
+      "y": 448
     },
     "catalogo_metadados::GestaoDeDados": {
-      "x": 336,
-      "y": 728
+      "x": -32,
+      "y": 640
     },
     "catalogo_metadados::TratamentoDeDados": {
-      "x": 136,
-      "y": 728
+      "x": -232,
+      "y": 640
     },
     "catalogo_metadados::TabelaDocumentada": {
-      "x": 440,
-      "y": 424
+      "x": 328,
+      "y": 280
     },
     "catalogo_metadados::TabelaSubdocumentada": {
-      "x": 640,
-      "y": 424
+      "x": 312,
+      "y": 168
     }
   },
   "edges": {}
