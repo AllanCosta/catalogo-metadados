@@ -5,6 +5,13 @@ dados — os conjuntos que as agrupam, as organizações responsáveis por elas 
 completude dos metadados declarados —, aplicada ao catálogo de um data lake
 governamental de educação.
 
+**Recorte.** O inventário analisado cobre **três conjuntos de dados** desse
+data lake, e não o data lake inteiro: `educacao_inep_dados_abertos` e
+`educacao_fnde_dados_abertos`, na camada prata, e
+`gold_acesso_ensino_superior`, na camada ouro — 105 tabelas ao todo. Os
+números do diagnóstico valem para esse recorte. O método não depende dele:
+estender a análise aos demais conjuntos é rodar o passo 1 mais vezes.
+
 Trabalho da disciplina **Ontologias e Grafos de Conhecimento**, PPGI/UFES.
 Autores: Allan de Oliveira Costa e Jussara Teixeira.
 
@@ -33,9 +40,10 @@ ponta a ponta a partir do que está versionado aqui.
 | `modelo/catalogo_metadados.tonto` | A ontologia. Única fonte do T-box. |
 | `modelo/cabecalho.ttl` | Metadados de publicação: autoria, versão, licença, citação. |
 | `vocabulario/vocabulario.yml` | Os 45 conceitos dos três vocabulários controlados. |
-| `dados_brutos/consulta_inventario.sql` | A consulta que extrai o inventário do catálogo. |
-| `dados_brutos/inventario_*.csv` | O inventário exportado em 05/11/2026. |
+| `dados_brutos/consulta_inventario.sql` | A consulta que extrai o inventário de um dataset. |
+| `dados_brutos/inventario_*.csv` | O inventário dos três conjuntos, exportado em 05/11/2026. |
 | `consultas/consultas_catalogo.sparql` | As cinco questões de competência e quatro demonstrações. |
+| `consultas/CQ*.sparql`, `consultas/DEMONSTRACAO_*.sparql` | As mesmas nove consultas, uma por arquivo. |
 | `diagramas/figura2_instancias.puml` | Fonte da figura de instâncias do relatório. |
 | `scripts/*.py` | Os três geradores. |
 
@@ -55,7 +63,7 @@ ponta a ponta a partir do que está versionado aqui.
 | `docs/abox_catalogo.ttl` | 6 |
 | `docs/1.0.0/catalogo_metadados.ttl` | 6 |
 | `docs/index.html` | 6 |
-| `diagramas/figura1_ontologia_referencia.svg` | 9 |
+| `diagramas/figura1_modelo.svg` | 9 |
 | `diagramas/figura2_instancias.svg` | 9 |
 
 Cada fonte tem exatamente um gerador:
@@ -95,12 +103,13 @@ Fora do Python:
   usa uma sintaxe antiga e falha neste modelo com o erro
   `Expecting token of type 'EOF' but found 'ontology'`. É preciso a primeira.
 - A extensão **`Tonto Visualizer`**, para o passo 9.
-- Uma triple store com raciocínio OWL. O trabalho usou o **Stardog**.
+- Uma triple store com reasoning OWL. O trabalho usou o **Stardog**.
 
 ---
 
-## Passo 1 — Exportar o inventário do catálogo
+## Passo 1 — Exportar o inventário dos três conjuntos
 
+O recorte do trabalho são os três conjuntos abaixo, não o data lake inteiro.
 Abra `dados_brutos/consulta_inventario.sql`, substitua `<projeto>` e
 `<dataset>` e rode a consulta **uma vez para cada dataset**, salvando o
 resultado como CSV em `dados_brutos/`:
@@ -146,6 +155,14 @@ desde 05/11/2026.
 | variantes de grafia de campo | 6 |
 | campos fora do padrão previsto | 0 |
 
+A distribuição por conjunto de dados:
+
+| conjunto de dados | camada | tabelas |
+|---|---|---|
+| `educacao_inep_dados_abertos` | prata | 90 |
+| `educacao_fnde_dados_abertos` | prata | 6 |
+| `gold_acesso_ensino_superior` | ouro | 9 |
+
 Para conferir esses números a partir do CSV gerado:
 
 ```bash
@@ -172,7 +189,7 @@ python3 scripts/gerar_vocabulario.py vocabulario/vocabulario.yml \
 ```
 
 Deve imprimir `45 conceitos` — 30 de assunto, 8 de etapa de ensino e 7 de
-programa. O arquivo sai com 303 triplas.
+programa. O arquivo sai com 348 triplas.
 
 ## Passo 4 — Gerar o A-box
 
@@ -221,7 +238,7 @@ A distinção tem razão de ser. A multiplicidade do OntoUML vale **num
 instante**; a cardinalidade do OWL vale **ao longo de toda a existência** do
 indivíduo. Uma tabela pertence a um conjunto por vez, mas pode ter pertencido
 a outro antes, e por isso o limite superior não cabe na ontologia base. A
-camada de instantâneo é onde ele cabe, e serve a grafos de estado corrente —
+snapshot layer é onde ele cabe, e serve a grafos de estado corrente —
 que é o caso deste.
 
 É também por isso que não há SHACL escrito à mão no projeto: as restrições
@@ -292,14 +309,14 @@ Resultado esperado:
 ```
   278  docs/abox_catalogo.ttl
    78  docs/catalogo_metadados.snapshot.ttl
-  560  docs/catalogo_metadados.ttl
-  303  docs/vocabulario_catalogo.ttl
+  599  docs/catalogo_metadados.ttl
+  348  docs/vocabulario_catalogo.ttl
   278  grafo/abox_catalogo.ttl
-  303  grafo/vocabulario_catalogo.ttl
-  247  ontologia/catalogo_metadados.shapes.ttl
+  348  grafo/vocabulario_catalogo.ttl
+  283  ontologia/catalogo_metadados.shapes.ttl
    78  ontologia/catalogo_metadados.snapshot.ttl
-  545  ontologia/catalogo_metadados.ttl
- 1203  TOTAL que vai para a triple store, sem a gUFO importada
+  584  ontologia/catalogo_metadados.ttl
+ 1287  TOTAL que vai para a triple store, sem a gUFO importada
 ```
 
 `docs/catalogo_metadados.ttl` tem 15 triplas a mais que o export em
@@ -307,9 +324,9 @@ Resultado esperado:
 O `.shapes.ttl` não entra no total porque é SHACL, usado na validação do
 passo 8, e não conhecimento a ser carregado.
 
-O total é 1.203 e não 1.204 porque o script conta triplas **distintas**: a
+O total é 1.287 e não 1.288 porque o script conta triplas **distintas**: a
 tripla `dcterms:description a owl:AnnotationProperty` é emitida tanto no
-export da ontologia quanto no da camada de instantâneo, e ao unir os grafos
+export da ontologia quanto no da snapshot layer, e ao unir os grafos
 ela vira uma só.
 
 ## Passo 7 — Carregar na triple store
@@ -365,18 +382,17 @@ Deve devolver `0`.
 
 ### 7.3 Carregar o esquema
 
-Quatro arquivos, todos no grafo `tag:stardog:api:context:schema`:
+Três arquivos, todos no grafo `tag:stardog:api:context:schema`:
 
-| arquivo | triplas |
-|---|---|
-| `ontologia/gufo.ttl` | — |
-| `ontologia/catalogo_metadados.ttl` | 545 |
-| `ontologia/catalogo_metadados.snapshot.ttl` | 78 |
-| `grafo/vocabulario_catalogo.ttl` | 303 |
+| arquivo |
+|---|
+| `ontologia/gufo.ttl` |
+| `ontologia/catalogo_metadados.ttl` |
+| `ontologia/catalogo_metadados.snapshot.ttl` |
 
 No Studio, use a função de carregar dados do banco, selecione o arquivo e
 informe `tag:stardog:api:context:schema` no campo de grafo de destino. Repita
-para os quatro. Se o campo de grafo não for preenchido, o arquivo vai para o
+para os três. Se o campo de grafo não for preenchido, o arquivo vai para o
 grafo padrão e o raciocinador não o enxerga.
 
 Não carregue o `catalogo_metadados.shapes.ttl` aqui: ele é SHACL, usado na
@@ -384,13 +400,20 @@ validação do passo 8, e não conhecimento a ser raciocinado.
 
 ### 7.4 Carregar o A-box
 
-Um arquivo, em grafo próprio:
+Dois arquivos, no grafo de dados
+`https://allancosta.github.io/catalogo-metadados/grafo`:
 
-| arquivo | triplas | grafo de destino |
-|---|---|---|
-| `grafo/abox_catalogo.ttl` | 278 | `https://allancosta.github.io/catalogo-metadados/grafo` |
+| arquivo |
+|---|
+| `grafo/abox_catalogo.ttl` |
+| `grafo/vocabulario_catalogo.ttl` |
 
-Separar os dados do esquema é o que permite recarregar só o A-box depois, com
+O vocabulário vai aqui, e não no grafo de esquema, porque seus conceitos são
+indivíduos, e não axiomas: as consultas os percorrem lado a lado com o A-box.
+Carregado no grafo de esquema, ele fica fora do alcance do `FROM` das
+consultas, e a CQ2 e a CQ4 voltam vazias.
+
+Separar os dados do esquema é o que permite recarregar só os dados depois, com
 um `DROP GRAPH <https://allancosta.github.io/catalogo-metadados/grafo>`, sem
 mexer na ontologia.
 
@@ -402,20 +425,15 @@ WHERE { GRAPH ?g { ?s ?p ?o } }
 GROUP BY ?g
 ```
 
-Resultado esperado:
+Devem aparecer dois grafos: `stardog:context:schema`, com a gUFO, a ontologia
+e a snapshot layer; e
+`https://allancosta.github.io/catalogo-metadados/grafo`, com o A-box e o
+vocabulário.
 
-```
-stardog:context:schema                                   1687
-https://allancosta.github.io/catalogo-metadados/grafo     278
-```
+A soma do grafo de dados tem de bater com a soma dos dois arquivos que você
+carregou nele, conferida no passo 6. A do esquema depende da versão da gUFO.
 
-São dois grafos: o de esquema, com a ontologia, a camada de instantâneo, o
-vocabulário e a gUFO; e o de dados, com o A-box.
-
-O **278** do grafo de dados deve bater exatamente. O do esquema pode variar
-um pouco, porque depende da versão da gUFO que você baixou no passo 7.1.
-
-### 7.6 Ligar o raciocínio
+### 7.6 Ligar o reasoning
 
 No editor de consultas há um interruptor de *reasoning*. Ele precisa estar
 **ligado** para o passo 8: é o que faz a Demonstração B devolver resultado.
@@ -423,9 +441,9 @@ No editor de consultas há um interruptor de *reasoning*. Ele precisa estar
 ## Passo 8 — Rodar as consultas
 
 `consultas/consultas_catalogo.sparql` tem as cinco questões de competência e
-quatro demonstrações. Rode com o **raciocínio ligado**.
+quatro demonstrações. Rode com o **reasoning ligado**.
 
-A Demonstração B só devolve resultado com o raciocínio ligado, e é essa a
+A Demonstração B só devolve resultado com o reasoning ligado, e é essa a
 razão de ela existir: o A-box não afirma que organização alguma é `Fonte`,
 `Gestora` ou `Tratadora`, nem que tabela alguma é `TabelaGerida`. Esses tipos
 são derivados do `rdfs:range` das mediações.
@@ -433,7 +451,7 @@ são derivados do `rdfs:range` das mediações.
 No Stardog, a visualização do resultado exige que haja uma IRI selecionada —
 consulta que devolve só literais deixa o botão *Visualize* desabilitado.
 
-### Validar o A-box contra as formas SHACL (opcional)
+### Validar o A-box contra as shapes SHACL (opcional)
 
 ```bash
 pyshacl -s ontologia/catalogo_metadados.shapes.ttl -i rdfs -a \
@@ -449,7 +467,8 @@ Deve responder `Conforms: True`.
 
 Com a extensão **Tonto Visualizer** instalada, abra
 `modelo/catalogo_metadados.tonto` e rode o comando de visualização; o painel
-oferece exportar em SVG, que é o formato editável a entregar.
+oferece exportar em SVG, que é o formato editável a entregar. Salve como
+`diagramas/figura1_modelo.svg`.
 
 O visualizador adota as cores do tema do VS Code. Para a figura sair clara,
 **troque o tema antes de exportar**: `Ctrl+K Ctrl+T` / `Cmd+K Cmd+T` e
@@ -567,7 +586,8 @@ catalogo-metadados/
 ├── LICENSE                                      (passo 3 da publicação)
 ├── modelo/
 │   ├── catalogo_metadados.tonto                 fonte
-│   └── cabecalho.ttl                            fonte
+│   ├── cabecalho.ttl                            fonte
+│   └── views/catalogo_metadados.tontoview       fonte (layout da figura 1)
 ├── vocabulario/
 │   └── vocabulario.yml                          fonte
 ├── dados_brutos/
@@ -582,14 +602,18 @@ catalogo-metadados/
 ├── ontologia/
 │   ├── catalogo_metadados.ttl                   passo 5
 │   ├── catalogo_metadados.snapshot.ttl          passo 5
-│   └── catalogo_metadados.shapes.ttl            passo 5
+│   ├── catalogo_metadados.shapes.ttl            passo 5
+│   └── gufo.ttl                                 passo 7.1
 ├── grafo/
 │   ├── vocabulario_catalogo.ttl                 passo 3
 │   └── abox_catalogo.ttl                        passo 4
 ├── consultas/
-│   └── consultas_catalogo.sparql                fonte
+│   ├── consultas_catalogo.sparql                fonte
+│   ├── CQ1..CQ5.sparql                          fonte
+│   ├── DEMONSTRACAO_A..D.sparql                 fonte
+│   └── resultado_consultas/*.png                evidência da execução
 ├── diagramas/
-│   ├── figura1_ontologia_referencia.svg         passo 9
+│   ├── figura1_modelo.svg                       passo 9
 │   ├── figura2_instancias.puml                  fonte
 │   └── figura2_instancias.svg                   passo 9
 └── docs/
