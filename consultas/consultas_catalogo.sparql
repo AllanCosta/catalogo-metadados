@@ -12,7 +12,7 @@
 
 PREFIX cat: <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl#>
 
-SELECT ?identificador ?anoInicial ?anoFinal ?dataDeCorte
+SELECT (?identificador AS ?nome_tabela) ?anoInicial ?anoFinal ?dataDeCorte
 FROM <https://allancosta.github.io/catalogo-metadados/grafo>
 WHERE {
   ?gestao a cat:GestaoDeDados ;
@@ -30,6 +30,7 @@ WHERE {
 ORDER BY ?identificador
 
 
+
 # =====================================================================
 # CQ2 - Quais tabelas tratam de um determinado assunto e a que etapas de
 #       ensino se referem?
@@ -41,7 +42,7 @@ PREFIX cat:  <https://allancosta.github.io/catalogo-metadados/catalogo_metadados
 PREFIX voc:  <https://allancosta.github.io/catalogo-metadados/vocabulario_catalogo.ttl#>
 PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
 
-SELECT ?identificador ?assunto ?etapa
+SELECT (?identificador AS ?nome_tabela) ?assunto ?etapa
 FROM <https://allancosta.github.io/catalogo-metadados/grafo>
 WHERE {
   ?tabela cat:Tabela.assunto ?a ;
@@ -63,17 +64,19 @@ ORDER BY ?identificador ?assunto
 # "Nao informado"; aqui ela simplesmente nao tem valor.
 # =====================================================================
 
-PREFIX cat:  <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl#>
-PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX cat: <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl#>
 
-SELECT ?identificador ?periodicidade ?ultimaModificacao
+SELECT (?identificador AS ?nome_tabela) ?periodicidade ?ultimaModificacao
 FROM <https://allancosta.github.io/catalogo-metadados/grafo>
 WHERE {
   ?tabela a cat:Tabela ;
           cat:Tabela.identificador ?identificador .
   OPTIONAL {
     ?tabela cat:Tabela.periodicidadeDeclarada ?p .
-    ?p rdfs:label ?periodicidade
+    # O nome do valor vem da IRI, e nao do rdfs:label, que esta na ontologia
+    # e portanto fora do grafo de dados que esta consulta percorre. Mesmo
+    # tratamento dado a camada nas demonstracoes A e D.
+    BIND(STRAFTER(STR(?p), "Periodicidade.") AS ?periodicidade)
   }
   OPTIONAL { ?tabela cat:Tabela.ultimaModificacao ?ultimaModificacao }
 }
@@ -125,7 +128,7 @@ ORDER BY ?sigla ?papel
 
 PREFIX cat: <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl#>
 
-SELECT ?identificador ?temDescricao ?temPeriodicidade ?temGestora
+SELECT (?identificador AS ?nome_tabela) ?temDescricao ?temPeriodicidade ?temGestora
 FROM <https://allancosta.github.io/catalogo-metadados/grafo>
 WHERE {
   ?tabela a cat:Tabela ;
@@ -147,7 +150,7 @@ ORDER BY ?identificador
 
 PREFIX cat: <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl#>
 
-SELECT ?identificador ?conjunto ?camada ?fonte
+SELECT (?identificador AS ?nome_tabela) ?conjunto ?camada ?fonte
 FROM <https://allancosta.github.io/catalogo-metadados/grafo>
 WHERE {
   ?tabela cat:Tabela.identificador ?identificador .
@@ -160,6 +163,7 @@ WHERE {
   BIND(STRAFTER(STR(?c), "Camada.") AS ?camada)
 }
 ORDER BY ?identificador ?fonte
+
 
 
 # =====================================================================

@@ -1,0 +1,252 @@
+# Written by `tonto gufo --snapshot`: SHACL shapes for a graph of current state described by catalogo_metadados.ttl (section 18 of the mapping).
+# Change the model and export it again, rather than this file.
+
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix catalogo_metadados: <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl#> .
+@prefix catalogo_metadados_ttl-shapes: <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl-shapes#> .
+
+<https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl-shapes> a owl:Ontology ;
+    rdfs:comment "SHACL shapes for a graph of current state: every multiplicity, the class or datatype at each end, which specifics of a generalization set an instance may be in, and what founds each role -- as they hold at any one instant. Validate a graph together with the ontologies, or with RDFS inference, so that subclasses are seen." ;
+    dcterms:description "SHACL shapes for a graph of current state: every multiplicity, the class or datatype at each end, which specifics of a generalization set an instance may be in, and what founds each role -- as they hold at any one instant. Validate a graph together with the ontologies, or with RDFS inference, so that subclasses are seen." .
+
+catalogo_metadados_ttl-shapes:PeriodoDeReferencia a sh:NodeShape ;
+    sh:targetClass catalogo_metadados:PeriodoDeReferencia ;
+    sh:property
+        [ sh:path catalogo_metadados:PeriodoDeReferencia.anoInicial ;
+          sh:name "anoInicial" ;
+          sh:minCount 1 ;
+          sh:maxCount 1 ;
+          sh:or ( [ sh:datatype xsd:decimal ] [ sh:datatype xsd:integer ] ) ],
+        [ sh:path catalogo_metadados:PeriodoDeReferencia.anoFinal ;
+          sh:name "anoFinal" ;
+          sh:maxCount 1 ;
+          sh:or ( [ sh:datatype xsd:decimal ] [ sh:datatype xsd:integer ] ) ],
+        [ sh:path catalogo_metadados:PeriodoDeReferencia.dataDeCorte ;
+          sh:name "dataDeCorte" ;
+          sh:maxCount 1 ;
+          sh:datatype xsd:date ] .
+
+catalogo_metadados_ttl-shapes:Assunto a sh:NodeShape ;
+    sh:targetClass catalogo_metadados:Assunto ;
+    sh:property [ sh:path catalogo_metadados:Assunto.codigo ;
+                  sh:name "codigo" ;
+                  sh:minCount 1 ;
+                  sh:maxCount 1 ;
+                  sh:datatype xsd:string ] .
+
+catalogo_metadados_ttl-shapes:EtapaDeEnsino a sh:NodeShape ;
+    sh:targetClass catalogo_metadados:EtapaDeEnsino ;
+    sh:property [ sh:path catalogo_metadados:EtapaDeEnsino.codigo ;
+                  sh:name "codigo" ;
+                  sh:minCount 1 ;
+                  sh:maxCount 1 ;
+                  sh:datatype xsd:string ] .
+
+catalogo_metadados_ttl-shapes:Programa a sh:NodeShape ;
+    sh:targetClass catalogo_metadados:Programa ;
+    sh:property [ sh:path catalogo_metadados:Programa.codigo ;
+                  sh:name "codigo" ;
+                  sh:minCount 1 ;
+                  sh:maxCount 1 ;
+                  sh:datatype xsd:string ] .
+
+catalogo_metadados_ttl-shapes:Catalogo a sh:NodeShape ;
+    sh:targetClass catalogo_metadados:Catalogo ;
+    sh:property
+        [ sh:path catalogo_metadados:Catalogo.nome ;
+          sh:name "nome" ;
+          sh:minCount 1 ;
+          sh:maxCount 1 ;
+          sh:datatype xsd:string ],
+        [ sh:path catalogo_metadados:Catalogo.agrupa ;
+          sh:name "agrupa" ;
+          sh:minCount 1 ;
+          sh:class catalogo_metadados:ConjuntoDeDados ] .
+
+catalogo_metadados_ttl-shapes:ConjuntoDeDados a sh:NodeShape ;
+    sh:targetClass catalogo_metadados:ConjuntoDeDados ;
+    sh:property
+        [ sh:path catalogo_metadados:ConjuntoDeDados.identificador ;
+          sh:name "identificador" ;
+          sh:minCount 1 ;
+          sh:maxCount 1 ;
+          sh:datatype xsd:string ],
+        [ sh:path catalogo_metadados:ConjuntoDeDados.camada ;
+          sh:name "camada" ;
+          sh:minCount 1 ;
+          sh:maxCount 1 ;
+          sh:class catalogo_metadados:Camada ],
+        [ sh:path [ sh:inversePath catalogo_metadados:Catalogo.agrupa ] ;
+          sh:name "agrupa" ;
+          sh:minCount 1 ;
+          sh:maxCount 1 ;
+          sh:class catalogo_metadados:Catalogo ],
+        [ sh:path catalogo_metadados:ConjuntoDeDados.contem ;
+          sh:name "contem" ;
+          sh:minCount 1 ;
+          sh:class catalogo_metadados:Tabela ] .
+
+catalogo_metadados_ttl-shapes:Tabela a sh:NodeShape ;
+    sh:targetClass catalogo_metadados:Tabela ;
+    sh:property
+        [ sh:path catalogo_metadados:Tabela.identificador ;
+          sh:name "identificador" ;
+          sh:minCount 1 ;
+          sh:maxCount 1 ;
+          sh:datatype xsd:string ],
+        [ sh:path catalogo_metadados:Tabela.descricao ;
+          sh:name "descricao" ;
+          sh:maxCount 1 ;
+          sh:datatype xsd:string ],
+        [ sh:path catalogo_metadados:Tabela.nivelObservacao ;
+          sh:name "nivelObservacao" ;
+          sh:datatype xsd:string ],
+        [ sh:path catalogo_metadados:Tabela.particao ;
+          sh:name "particao" ;
+          sh:datatype xsd:string ],
+        [ sh:path catalogo_metadados:Tabela.periodicidadeDeclarada ;
+          sh:name "periodicidadeDeclarada" ;
+          sh:maxCount 1 ;
+          sh:class catalogo_metadados:Periodicidade ],
+        [ sh:path catalogo_metadados:Tabela.ultimaModificacao ;
+          sh:name "ultimaModificacao" ;
+          sh:maxCount 1 ;
+          sh:or ( [ sh:datatype xsd:dateTime ] [ sh:datatype xsd:dateTimeStamp ] ) ],
+        [ sh:path catalogo_metadados:Tabela.assunto ;
+          sh:name "assunto" ;
+          sh:class catalogo_metadados:Assunto ],
+        [ sh:path catalogo_metadados:Tabela.etapaDeEnsino ;
+          sh:name "etapaDeEnsino" ;
+          sh:class catalogo_metadados:EtapaDeEnsino ],
+        [ sh:path catalogo_metadados:Tabela.programa ;
+          sh:name "programa" ;
+          sh:class catalogo_metadados:Programa ],
+        [ sh:path catalogo_metadados:Tabela.coberturaTemporal ;
+          sh:name "coberturaTemporal" ;
+          sh:maxCount 1 ;
+          sh:class catalogo_metadados:PeriodoDeReferencia ],
+        [ sh:path [ sh:inversePath catalogo_metadados:ConjuntoDeDados.contem ] ;
+          sh:name "contem" ;
+          sh:minCount 1 ;
+          sh:maxCount 1 ;
+          sh:class catalogo_metadados:ConjuntoDeDados ] .
+
+catalogo_metadados_ttl-shapes:Organizacao a sh:NodeShape ;
+    sh:targetClass catalogo_metadados:Organizacao ;
+    sh:property
+        [ sh:path catalogo_metadados:Organizacao.nome ;
+          sh:name "nome" ;
+          sh:minCount 1 ;
+          sh:maxCount 1 ;
+          sh:datatype xsd:string ],
+        [ sh:path catalogo_metadados:Organizacao.sigla ;
+          sh:name "sigla" ;
+          sh:maxCount 1 ;
+          sh:datatype xsd:string ],
+        [ sh:path catalogo_metadados:Organizacao.temUnidade ;
+          sh:name "temUnidade" ;
+          sh:class catalogo_metadados:Organizacao ],
+        [ sh:path [ sh:inversePath catalogo_metadados:Organizacao.temUnidade ] ;
+          sh:name "temUnidade" ;
+          sh:maxCount 1 ;
+          sh:class catalogo_metadados:Organizacao ] .
+
+catalogo_metadados_ttl-shapes:OrigemDeDados a sh:NodeShape ;
+    sh:targetClass catalogo_metadados:OrigemDeDados ;
+    sh:property
+        [ sh:path catalogo_metadados:OrigemDeDados.conjuntoOriginado ;
+          sh:name "conjuntoOriginado" ;
+          sh:minCount 1 ;
+          sh:maxCount 1 ;
+          sh:class catalogo_metadados:ConjuntoOriginado ],
+        [ sh:path catalogo_metadados:OrigemDeDados.organizacaoFonte ;
+          sh:name "organizacaoFonte" ;
+          sh:minCount 1 ;
+          sh:maxCount 1 ;
+          sh:class catalogo_metadados:Fonte ] .
+
+catalogo_metadados_ttl-shapes:ConjuntoOriginado a sh:NodeShape ;
+    sh:targetClass catalogo_metadados:ConjuntoOriginado ;
+    sh:property [ sh:path [ sh:inversePath catalogo_metadados:OrigemDeDados.conjuntoOriginado ] ;
+                  sh:name "conjuntoOriginado" ;
+                  sh:minCount 1 ;
+                  sh:class catalogo_metadados:OrigemDeDados ] .
+
+catalogo_metadados_ttl-shapes:Fonte a sh:NodeShape ;
+    sh:targetClass catalogo_metadados:Fonte ;
+    sh:property [ sh:path [ sh:inversePath catalogo_metadados:OrigemDeDados.organizacaoFonte ] ;
+                  sh:name "organizacaoFonte" ;
+                  sh:minCount 1 ;
+                  sh:class catalogo_metadados:OrigemDeDados ] .
+
+catalogo_metadados_ttl-shapes:GestaoDeDados a sh:NodeShape ;
+    sh:targetClass catalogo_metadados:GestaoDeDados ;
+    sh:property
+        [ sh:path catalogo_metadados:GestaoDeDados.tabelaGerida ;
+          sh:name "tabelaGerida" ;
+          sh:minCount 1 ;
+          sh:maxCount 1 ;
+          sh:class catalogo_metadados:TabelaGerida ],
+        [ sh:path catalogo_metadados:GestaoDeDados.organizacaoGestora ;
+          sh:name "organizacaoGestora" ;
+          sh:minCount 1 ;
+          sh:maxCount 1 ;
+          sh:class catalogo_metadados:Gestora ] .
+
+catalogo_metadados_ttl-shapes:TabelaGerida a sh:NodeShape ;
+    sh:targetClass catalogo_metadados:TabelaGerida ;
+    sh:property [ sh:path [ sh:inversePath catalogo_metadados:GestaoDeDados.tabelaGerida ] ;
+                  sh:name "tabelaGerida" ;
+                  sh:minCount 1 ;
+                  sh:maxCount 1 ;
+                  sh:class catalogo_metadados:GestaoDeDados ] .
+
+catalogo_metadados_ttl-shapes:Gestora a sh:NodeShape ;
+    sh:targetClass catalogo_metadados:Gestora ;
+    sh:property [ sh:path [ sh:inversePath catalogo_metadados:GestaoDeDados.organizacaoGestora ] ;
+                  sh:name "organizacaoGestora" ;
+                  sh:minCount 1 ;
+                  sh:class catalogo_metadados:GestaoDeDados ] .
+
+catalogo_metadados_ttl-shapes:TratamentoDeDados a sh:NodeShape ;
+    sh:targetClass catalogo_metadados:TratamentoDeDados ;
+    sh:property
+        [ sh:path catalogo_metadados:TratamentoDeDados.tabelaTratada ;
+          sh:name "tabelaTratada" ;
+          sh:minCount 1 ;
+          sh:maxCount 1 ;
+          sh:class catalogo_metadados:TabelaTratada ],
+        [ sh:path catalogo_metadados:TratamentoDeDados.organizacaoTratadora ;
+          sh:name "organizacaoTratadora" ;
+          sh:minCount 1 ;
+          sh:maxCount 1 ;
+          sh:class catalogo_metadados:Tratadora ] .
+
+catalogo_metadados_ttl-shapes:TabelaTratada a sh:NodeShape ;
+    sh:targetClass catalogo_metadados:TabelaTratada ;
+    sh:property [ sh:path [ sh:inversePath catalogo_metadados:TratamentoDeDados.tabelaTratada ] ;
+                  sh:name "tabelaTratada" ;
+                  sh:minCount 1 ;
+                  sh:maxCount 1 ;
+                  sh:class catalogo_metadados:TratamentoDeDados ] .
+
+catalogo_metadados_ttl-shapes:Tratadora a sh:NodeShape ;
+    sh:targetClass catalogo_metadados:Tratadora ;
+    sh:property [ sh:path [ sh:inversePath catalogo_metadados:TratamentoDeDados.organizacaoTratadora ] ;
+                  sh:name "organizacaoTratadora" ;
+                  sh:minCount 1 ;
+                  sh:class catalogo_metadados:TratamentoDeDados ] .
+
+catalogo_metadados_ttl-shapes:SituacaoDeDocumentacao a sh:NodeShape ;
+    sh:targetClass catalogo_metadados:Tabela ;
+    sh:xone (
+        [ sh:class catalogo_metadados:TabelaDocumentada ]
+        [ sh:class catalogo_metadados:TabelaSubdocumentada ]
+    ) ;
+    sh:message "At any one instant, a Tabela is exactly one of TabelaDocumentada, TabelaSubdocumentada." .
+
+dcterms:description a owl:AnnotationProperty .

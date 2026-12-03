@@ -1,0 +1,618 @@
+# Written by `tonto gufo` from the tonto ontology catalogo_metadados.
+# Change the model and export it again, rather than this file.
+
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix gufo: <http://purl.org/nemo/gufo#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix vann: <http://purl.org/vocab/vann/> .
+@prefix catalogo_metadados: <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl#> .
+
+<https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl> a owl:Ontology ;
+    rdfs:comment "Metadados de tabelas publicadas em catálogo de dados, os conjuntos que as agrupam, suas organizações responsáveis e a completude dos metadados declarados." ;
+    owl:imports <http://purl.org/nemo/gufo#> ;
+    dcterms:description "Metadados de tabelas publicadas em catálogo de dados, os conjuntos que as agrupam, suas organizações responsáveis e a completude dos metadados declarados." ;
+    vann:preferredNamespacePrefix "catalogo_metadados" ;
+    vann:preferredNamespaceUri "https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl#" .
+
+catalogo_metadados:Periodicidade a owl:Class, gufo:AbstractIndividualType ;
+    rdfs:label "Periodicidade" ;
+    rdfs:comment """Periodicidade de atualização declarada no metadado da tabela.
+A ausência de declaração NÃO é um valor desta enumeração: o atributo
+correspondente é opcional e fica ausente quando nada foi declarado.""" ;
+    rdfs:isDefinedBy <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl> ;
+    rdfs:subClassOf gufo:QualityValue ;
+    owl:equivalentClass [ a owl:Class ;
+                          owl:oneOf (
+                              catalogo_metadados:Periodicidade.anual
+                              catalogo_metadados:Periodicidade.mensal
+                              catalogo_metadados:Periodicidade.semestral
+                          ) ] .
+
+catalogo_metadados:Periodicidade.mensal a owl:NamedIndividual, catalogo_metadados:Periodicidade ;
+    rdfs:label "mensal" ;
+    rdfs:isDefinedBy <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl> .
+
+catalogo_metadados:Periodicidade.semestral a owl:NamedIndividual, catalogo_metadados:Periodicidade ;
+    rdfs:label "semestral" ;
+    rdfs:isDefinedBy <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl> .
+
+catalogo_metadados:Periodicidade.anual a owl:NamedIndividual, catalogo_metadados:Periodicidade ;
+    rdfs:label "anual" ;
+    rdfs:isDefinedBy <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl> .
+
+[] a owl:AllDifferent ;
+    owl:distinctMembers (
+        catalogo_metadados:Periodicidade.anual
+        catalogo_metadados:Periodicidade.mensal
+        catalogo_metadados:Periodicidade.semestral
+    ) .
+
+catalogo_metadados:Camada a owl:Class, gufo:AbstractIndividualType ;
+    rdfs:label "Camada" ;
+    rdfs:comment """Camada do data lake em que o conjunto de dados é publicado.
+As três primeiras organizam os dados por origem: cada conjunto reúne o que
+provém de uma mesma fonte. As três últimas organizam por valor entregue:
+reúnem tabelas de origens distintas conforme o consumo exige. É daí que vem
+a diferença de cardinalidade da relação com a fonte.""" ;
+    rdfs:isDefinedBy <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl> ;
+    rdfs:subClassOf gufo:QualityValue ;
+    owl:equivalentClass [ a owl:Class ;
+                          owl:oneOf (
+                              catalogo_metadados:Camada.bronze
+                              catalogo_metadados:Camada.core
+                              catalogo_metadados:Camada.indicador
+                              catalogo_metadados:Camada.ouro
+                              catalogo_metadados:Camada.prata
+                              catalogo_metadados:Camada.projeto
+                          ) ] .
+
+catalogo_metadados:Camada.bronze a owl:NamedIndividual, catalogo_metadados:Camada ;
+    rdfs:label "bronze" ;
+    rdfs:isDefinedBy <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl> .
+
+catalogo_metadados:Camada.core a owl:NamedIndividual, catalogo_metadados:Camada ;
+    rdfs:label "core" ;
+    rdfs:isDefinedBy <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl> .
+
+catalogo_metadados:Camada.prata a owl:NamedIndividual, catalogo_metadados:Camada ;
+    rdfs:label "prata" ;
+    rdfs:isDefinedBy <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl> .
+
+catalogo_metadados:Camada.ouro a owl:NamedIndividual, catalogo_metadados:Camada ;
+    rdfs:label "ouro" ;
+    rdfs:isDefinedBy <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl> .
+
+catalogo_metadados:Camada.indicador a owl:NamedIndividual, catalogo_metadados:Camada ;
+    rdfs:label "indicador" ;
+    rdfs:isDefinedBy <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl> .
+
+catalogo_metadados:Camada.projeto a owl:NamedIndividual, catalogo_metadados:Camada ;
+    rdfs:label "projeto" ;
+    rdfs:isDefinedBy <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl> .
+
+[] a owl:AllDifferent ;
+    owl:distinctMembers (
+        catalogo_metadados:Camada.bronze
+        catalogo_metadados:Camada.core
+        catalogo_metadados:Camada.indicador
+        catalogo_metadados:Camada.ouro
+        catalogo_metadados:Camada.prata
+        catalogo_metadados:Camada.projeto
+    ) .
+
+catalogo_metadados:PeriodoDeReferencia a owl:Class, gufo:AbstractIndividualType ;
+    rdfs:label "PeriodoDeReferencia" ;
+    rdfs:comment """Período coberto pelos dados de uma tabela. Hoje essa informação aparece
+apenas em texto livre na descrição (\"Período Referência: 2005 a 2026\"),
+sem campo estruturado. Proposta de evolução do padrão de metadados.
+O catálogo expressa período final incompleto de três formas distintas —
+fim em aberto, data de corte e edição do programa —, por não dispor de
+campo que imponha unidade comum.""" ;
+    rdfs:isDefinedBy <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl> ;
+    rdfs:subClassOf
+        gufo:QualityValue,
+        [ a owl:Restriction ;
+          owl:onProperty catalogo_metadados:PeriodoDeReferencia.anoInicial ;
+          owl:cardinality "1"^^xsd:nonNegativeInteger ],
+        [ a owl:Restriction ;
+          owl:onProperty catalogo_metadados:PeriodoDeReferencia.anoFinal ;
+          owl:maxCardinality "1"^^xsd:nonNegativeInteger ],
+        [ a owl:Restriction ;
+          owl:onProperty catalogo_metadados:PeriodoDeReferencia.dataDeCorte ;
+          owl:maxCardinality "1"^^xsd:nonNegativeInteger ] .
+
+catalogo_metadados:Assunto a owl:Class, gufo:AbstractIndividualType ;
+    rdfs:label "Assunto" ;
+    rdfs:comment """Assunto tratado por uma tabela. Indivíduo abstrato de vocabulário
+controlado: os conceitos e sua hierarquia são mantidos como esquema SKOS
+em artefato próprio, fora da ontologia de domínio, porque o vocabulário
+evolui independentemente dela e a organização já o mantém em documentação
+paralela ao catálogo. Não é enumeração porque o conjunto é aberto.""" ;
+    rdfs:isDefinedBy <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl> ;
+    rdfs:subClassOf
+        gufo:QualityValue,
+        [ a owl:Restriction ;
+          owl:onProperty catalogo_metadados:Assunto.codigo ;
+          owl:cardinality "1"^^xsd:nonNegativeInteger ] .
+
+catalogo_metadados:EtapaDeEnsino a owl:Class, gufo:AbstractIndividualType ;
+    rdfs:label "EtapaDeEnsino" ;
+    rdfs:comment """Etapa ou modalidade de ensino a que os dados se referem, de vocabulário
+controlado mantido como esquema SKOS em artefato próprio.""" ;
+    rdfs:isDefinedBy <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl> ;
+    rdfs:subClassOf
+        gufo:QualityValue,
+        [ a owl:Restriction ;
+          owl:onProperty catalogo_metadados:EtapaDeEnsino.codigo ;
+          owl:cardinality "1"^^xsd:nonNegativeInteger ] .
+
+catalogo_metadados:Programa a owl:Class, gufo:AbstractIndividualType ;
+    rdfs:label "Programa" ;
+    rdfs:comment """Programa, exame ou política pública de que a tabela trata, de vocabulário
+controlado mantido como esquema SKOS em artefato próprio.""" ;
+    rdfs:isDefinedBy <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl> ;
+    rdfs:subClassOf
+        gufo:QualityValue,
+        [ a owl:Restriction ;
+          owl:onProperty catalogo_metadados:Programa.codigo ;
+          owl:cardinality "1"^^xsd:nonNegativeInteger ] .
+
+catalogo_metadados:Catalogo a owl:Class, gufo:Kind ;
+    rdfs:label "Catalogo" ;
+    rdfs:comment """Acervo de conjuntos de dados publicados num mesmo ambiente, sob uma mesma
+curadoria. É o catálogo de dados propriamente dito.""" ;
+    rdfs:isDefinedBy <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl> ;
+    rdfs:subClassOf
+        gufo:FunctionalComplex,
+        [ a owl:Restriction ;
+          owl:onProperty catalogo_metadados:Catalogo.nome ;
+          owl:cardinality "1"^^xsd:nonNegativeInteger ],
+        [ a owl:Restriction ;
+          owl:onProperty catalogo_metadados:Catalogo.agrupa ;
+          owl:someValuesFrom catalogo_metadados:ConjuntoDeDados ] .
+
+catalogo_metadados:ConjuntoDeDados a owl:Class, gufo:Kind ;
+    rdfs:label "ConjuntoDeDados" ;
+    rdfs:comment """Agrupamento nomeado de tabelas dentro do catálogo. Nas camadas de origem
+reúne as tabelas provenientes de uma mesma fonte; nas camadas de consumo
+reúne as que servem a um mesmo propósito, ainda que de origens distintas.""" ;
+    rdfs:isDefinedBy <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl> ;
+    rdfs:subClassOf
+        gufo:FunctionalComplex,
+        [ a owl:Restriction ;
+          owl:onProperty catalogo_metadados:ConjuntoDeDados.identificador ;
+          owl:cardinality "1"^^xsd:nonNegativeInteger ],
+        [ a owl:Restriction ;
+          owl:onProperty catalogo_metadados:ConjuntoDeDados.camada ;
+          owl:onClass catalogo_metadados:Camada ;
+          owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ],
+        [ a owl:Restriction ;
+          owl:onProperty [ owl:inverseOf catalogo_metadados:Catalogo.agrupa ] ;
+          owl:someValuesFrom catalogo_metadados:Catalogo ],
+        [ a owl:Restriction ;
+          owl:onProperty catalogo_metadados:ConjuntoDeDados.contem ;
+          owl:someValuesFrom catalogo_metadados:Tabela ] .
+
+catalogo_metadados:Tabela a owl:Class, gufo:Kind ;
+    rdfs:label "Tabela" ;
+    rdfs:comment """Artefato informacional publicado como unidade consultável no catálogo,
+dotado de identificação própria e de metadados descritivos. É o nível em
+que o padrão de descrição do catálogo opera.""" ;
+    rdfs:isDefinedBy <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl> ;
+    rdfs:subClassOf
+        gufo:FunctionalComplex,
+        [ a owl:Restriction ;
+          owl:onProperty catalogo_metadados:Tabela.identificador ;
+          owl:cardinality "1"^^xsd:nonNegativeInteger ],
+        [ a owl:Restriction ;
+          owl:onProperty [ owl:inverseOf catalogo_metadados:ConjuntoDeDados.contem ] ;
+          owl:someValuesFrom catalogo_metadados:ConjuntoDeDados ] ;
+    owl:equivalentClass [ a owl:Class ;
+                          owl:unionOf (
+                              catalogo_metadados:TabelaDocumentada
+                              catalogo_metadados:TabelaSubdocumentada
+                          ) ] .
+
+catalogo_metadados:Organizacao a owl:Class, gufo:Kind ;
+    rdfs:label "Organizacao" ;
+    rdfs:comment """Agente social coletivo com existência institucional reconhecida, capaz de
+produzir, custodiar ou processar dados.""" ;
+    rdfs:isDefinedBy <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl> ;
+    rdfs:subClassOf
+        gufo:FunctionalComplex,
+        [ a owl:Restriction ;
+          owl:onProperty catalogo_metadados:Organizacao.nome ;
+          owl:minCardinality "1"^^xsd:nonNegativeInteger ] .
+
+catalogo_metadados:Fonte a owl:Class, gufo:Role ;
+    rdfs:label "Fonte" ;
+    rdfs:comment "Organização de que provêm os dados reunidos no conjunto." ;
+    rdfs:isDefinedBy <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl> ;
+    rdfs:subClassOf
+        catalogo_metadados:Organizacao,
+        [ a owl:Restriction ;
+          owl:onProperty [ owl:inverseOf catalogo_metadados:OrigemDeDados.organizacaoFonte ] ;
+          owl:someValuesFrom catalogo_metadados:OrigemDeDados ] .
+
+catalogo_metadados:Gestora a owl:Class, gufo:Role ;
+    rdfs:label "Gestora" ;
+    rdfs:comment """Organização institucionalmente responsável pela tabela, a quem cabe
+decidir sobre sua publicação e uso.""" ;
+    rdfs:isDefinedBy <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl> ;
+    rdfs:subClassOf
+        catalogo_metadados:Organizacao,
+        [ a owl:Restriction ;
+          owl:onProperty [ owl:inverseOf catalogo_metadados:GestaoDeDados.organizacaoGestora ] ;
+          owl:someValuesFrom catalogo_metadados:GestaoDeDados ] .
+
+catalogo_metadados:Tratadora a owl:Class, gufo:Role ;
+    rdfs:label "Tratadora" ;
+    rdfs:comment """Organização que executou o processamento que produziu a tabela tal como
+está publicada.""" ;
+    rdfs:isDefinedBy <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl> ;
+    rdfs:subClassOf
+        catalogo_metadados:Organizacao,
+        [ a owl:Restriction ;
+          owl:onProperty [ owl:inverseOf catalogo_metadados:TratamentoDeDados.organizacaoTratadora ] ;
+          owl:someValuesFrom catalogo_metadados:TratamentoDeDados ] .
+
+catalogo_metadados:ConjuntoOriginado a owl:Class, gufo:Role ;
+    rdfs:label "ConjuntoOriginado" ;
+    rdfs:comment "Conjunto de dados considerado enquanto proveniente de uma organização." ;
+    rdfs:isDefinedBy <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl> ;
+    rdfs:subClassOf
+        catalogo_metadados:ConjuntoDeDados,
+        [ a owl:Restriction ;
+          owl:onProperty [ owl:inverseOf catalogo_metadados:OrigemDeDados.conjuntoOriginado ] ;
+          owl:someValuesFrom catalogo_metadados:OrigemDeDados ] .
+
+catalogo_metadados:TabelaGerida a owl:Class, gufo:Role ;
+    rdfs:label "TabelaGerida" ;
+    rdfs:comment """Tabela considerada enquanto sob responsabilidade institucional de uma
+organização.""" ;
+    rdfs:isDefinedBy <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl> ;
+    rdfs:subClassOf
+        catalogo_metadados:Tabela,
+        [ a owl:Restriction ;
+          owl:onProperty [ owl:inverseOf catalogo_metadados:GestaoDeDados.tabelaGerida ] ;
+          owl:someValuesFrom catalogo_metadados:GestaoDeDados ] .
+
+catalogo_metadados:TabelaTratada a owl:Class, gufo:Role ;
+    rdfs:label "TabelaTratada" ;
+    rdfs:comment """Tabela considerada enquanto produto do processamento executado por uma
+organização.""" ;
+    rdfs:isDefinedBy <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl> ;
+    rdfs:subClassOf
+        catalogo_metadados:Tabela,
+        [ a owl:Restriction ;
+          owl:onProperty [ owl:inverseOf catalogo_metadados:TratamentoDeDados.tabelaTratada ] ;
+          owl:someValuesFrom catalogo_metadados:TratamentoDeDados ] .
+
+catalogo_metadados:OrigemDeDados a owl:Class, gufo:Kind ;
+    rdfs:label "OrigemDeDados" ;
+    rdfs:comment """Vínculo entre um conjunto de dados e uma organização de que ele provém.
+Nas camadas de origem há exatamente um por conjunto; nas camadas de
+consumo o conjunto reúne tabelas de origens distintas e há mais de um.""" ;
+    rdfs:isDefinedBy <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl> ;
+    rdfs:subClassOf
+        gufo:Relator,
+        [ a owl:Restriction ;
+          owl:onProperty catalogo_metadados:OrigemDeDados.conjuntoOriginado ;
+          owl:onClass catalogo_metadados:ConjuntoOriginado ;
+          owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ],
+        [ a owl:Restriction ;
+          owl:onProperty catalogo_metadados:OrigemDeDados.organizacaoFonte ;
+          owl:onClass catalogo_metadados:Fonte ;
+          owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ] .
+
+catalogo_metadados:GestaoDeDados a owl:Class, gufo:Kind ;
+    rdfs:label "GestaoDeDados" ;
+    rdfs:comment """Vínculo de responsabilidade institucional de uma organização sobre uma
+tabela.""" ;
+    rdfs:isDefinedBy <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl> ;
+    rdfs:subClassOf
+        gufo:Relator,
+        [ a owl:Restriction ;
+          owl:onProperty catalogo_metadados:GestaoDeDados.tabelaGerida ;
+          owl:onClass catalogo_metadados:TabelaGerida ;
+          owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ],
+        [ a owl:Restriction ;
+          owl:onProperty catalogo_metadados:GestaoDeDados.organizacaoGestora ;
+          owl:onClass catalogo_metadados:Gestora ;
+          owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ] .
+
+catalogo_metadados:TratamentoDeDados a owl:Class, gufo:Kind ;
+    rdfs:label "TratamentoDeDados" ;
+    rdfs:comment """Vínculo entre uma tabela e a organização que executou o processamento que
+a produziu.""" ;
+    rdfs:isDefinedBy <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl> ;
+    rdfs:subClassOf
+        gufo:Relator,
+        [ a owl:Restriction ;
+          owl:onProperty catalogo_metadados:TratamentoDeDados.tabelaTratada ;
+          owl:onClass catalogo_metadados:TabelaTratada ;
+          owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ],
+        [ a owl:Restriction ;
+          owl:onProperty catalogo_metadados:TratamentoDeDados.organizacaoTratadora ;
+          owl:onClass catalogo_metadados:Tratadora ;
+          owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ] .
+
+catalogo_metadados:TabelaDocumentada a owl:Class, gufo:Phase ;
+    rdfs:label "TabelaDocumentada" ;
+    rdfs:comment """Tabela cujos metadados atendem ao critério de completude adotado pela
+ontologia.""" ;
+    rdfs:isDefinedBy <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl> ;
+    rdfs:subClassOf catalogo_metadados:Tabela .
+
+catalogo_metadados:TabelaSubdocumentada a owl:Class, gufo:Phase ;
+    rdfs:label "TabelaSubdocumentada" ;
+    rdfs:comment """Tabela a que falta ao menos um metadado exigido pelo critério de
+completude adotado pela ontologia.""" ;
+    rdfs:isDefinedBy <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl> ;
+    rdfs:subClassOf catalogo_metadados:Tabela .
+
+catalogo_metadados:PeriodoDeReferencia.anoInicial a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "anoInicial" ;
+    rdfs:isDefinedBy <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl> ;
+    rdfs:domain catalogo_metadados:PeriodoDeReferencia ;
+    rdfs:range xsd:decimal ;
+    rdfs:subPropertyOf gufo:hasValueComponent .
+
+catalogo_metadados:PeriodoDeReferencia.anoFinal a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "anoFinal" ;
+    rdfs:isDefinedBy <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl> ;
+    rdfs:domain catalogo_metadados:PeriodoDeReferencia ;
+    rdfs:range xsd:decimal ;
+    rdfs:subPropertyOf gufo:hasValueComponent .
+
+catalogo_metadados:PeriodoDeReferencia.dataDeCorte a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "dataDeCorte" ;
+    rdfs:comment """Data até a qual os dados do ano final foram efetivamente apurados,
+quando esse ano está coberto apenas parcialmente.""" ;
+    rdfs:isDefinedBy <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl> ;
+    rdfs:domain catalogo_metadados:PeriodoDeReferencia ;
+    rdfs:range xsd:date ;
+    rdfs:subPropertyOf gufo:hasValueComponent .
+
+catalogo_metadados:Assunto.codigo a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "codigo" ;
+    rdfs:comment "Identificador do conceito no esquema SKOS correspondente." ;
+    rdfs:isDefinedBy <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl> ;
+    rdfs:domain catalogo_metadados:Assunto ;
+    rdfs:range xsd:string ;
+    rdfs:subPropertyOf gufo:hasValueComponent .
+
+catalogo_metadados:EtapaDeEnsino.codigo a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "codigo" ;
+    rdfs:comment "Identificador do conceito no esquema SKOS correspondente." ;
+    rdfs:isDefinedBy <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl> ;
+    rdfs:domain catalogo_metadados:EtapaDeEnsino ;
+    rdfs:range xsd:string ;
+    rdfs:subPropertyOf gufo:hasValueComponent .
+
+catalogo_metadados:Programa.codigo a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "codigo" ;
+    rdfs:comment "Identificador do conceito no esquema SKOS correspondente." ;
+    rdfs:isDefinedBy <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl> ;
+    rdfs:domain catalogo_metadados:Programa ;
+    rdfs:range xsd:string ;
+    rdfs:subPropertyOf gufo:hasValueComponent .
+
+catalogo_metadados:Catalogo.nome a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "nome" ;
+    rdfs:comment "Identificador do catálogo no ambiente de publicação." ;
+    rdfs:isDefinedBy <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl> ;
+    rdfs:domain catalogo_metadados:Catalogo ;
+    rdfs:range xsd:string ;
+    rdfs:subPropertyOf gufo:hasQualityValue .
+
+catalogo_metadados:ConjuntoDeDados.identificador a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "identificador" ;
+    rdfs:comment "Identificador do conjunto no catálogo." ;
+    rdfs:isDefinedBy <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl> ;
+    rdfs:domain catalogo_metadados:ConjuntoDeDados ;
+    rdfs:range xsd:string ;
+    rdfs:subPropertyOf gufo:hasQualityValue .
+
+catalogo_metadados:ConjuntoDeDados.camada a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:label "camada" ;
+    rdfs:comment """Camada do data lake a que o conjunto pertence. Imutável: um conjunto
+nasce em uma camada e não migra.""" ;
+    rdfs:isDefinedBy <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl> ;
+    rdfs:domain catalogo_metadados:ConjuntoDeDados ;
+    rdfs:range catalogo_metadados:Camada ;
+    rdfs:subPropertyOf gufo:hasReifiedQualityValue .
+
+catalogo_metadados:Tabela.identificador a owl:DatatypeProperty, owl:FunctionalProperty ;
+    rdfs:label "identificador" ;
+    rdfs:comment "Identificador da tabela no catálogo." ;
+    rdfs:isDefinedBy <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl> ;
+    rdfs:domain catalogo_metadados:Tabela ;
+    rdfs:range xsd:string ;
+    rdfs:subPropertyOf gufo:hasQualityValue .
+
+catalogo_metadados:Tabela.descricao a owl:DatatypeProperty ;
+    rdfs:label "descricao" ;
+    rdfs:comment "Texto descritivo do conteúdo da tabela." ;
+    rdfs:isDefinedBy <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl> ;
+    rdfs:domain catalogo_metadados:Tabela ;
+    rdfs:range xsd:string ;
+    rdfs:subPropertyOf gufo:hasQualityValue .
+
+catalogo_metadados:Tabela.nivelObservacao a owl:DatatypeProperty ;
+    rdfs:label "nivelObservacao" ;
+    rdfs:comment "Dimensões que identificam uma observação na tabela." ;
+    rdfs:isDefinedBy <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl> ;
+    rdfs:domain catalogo_metadados:Tabela ;
+    rdfs:range xsd:string ;
+    rdfs:subPropertyOf gufo:hasQualityValue .
+
+catalogo_metadados:Tabela.particao a owl:DatatypeProperty ;
+    rdfs:label "particao" ;
+    rdfs:comment "Campos usados para particionar fisicamente a tabela." ;
+    rdfs:isDefinedBy <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl> ;
+    rdfs:domain catalogo_metadados:Tabela ;
+    rdfs:range xsd:string ;
+    rdfs:subPropertyOf gufo:hasQualityValue .
+
+catalogo_metadados:Tabela.periodicidadeDeclarada a owl:ObjectProperty ;
+    rdfs:label "periodicidadeDeclarada" ;
+    rdfs:comment "Periodicidade de atualização declarada. Ausente quando não declarada." ;
+    rdfs:isDefinedBy <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl> ;
+    rdfs:domain catalogo_metadados:Tabela ;
+    rdfs:range catalogo_metadados:Periodicidade ;
+    rdfs:subPropertyOf gufo:hasReifiedQualityValue .
+
+catalogo_metadados:Tabela.ultimaModificacao a owl:DatatypeProperty ;
+    rdfs:label "ultimaModificacao" ;
+    rdfs:comment "Momento da última modificação observada na tabela." ;
+    rdfs:isDefinedBy <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl> ;
+    rdfs:domain catalogo_metadados:Tabela ;
+    rdfs:range xsd:dateTime ;
+    rdfs:subPropertyOf gufo:hasQualityValue .
+
+catalogo_metadados:Tabela.assunto a owl:ObjectProperty ;
+    rdfs:label "assunto" ;
+    rdfs:comment """Assunto tratado pela tabela. O valor vem do vocabulário controlado
+de assuntos (esquema SKOS), e não de texto livre. Metadado inexistente
+no catálogo atual: proposta de evolução do padrão.""" ;
+    rdfs:isDefinedBy <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl> ;
+    rdfs:domain catalogo_metadados:Tabela ;
+    rdfs:range catalogo_metadados:Assunto ;
+    rdfs:subPropertyOf gufo:hasReifiedQualityValue .
+
+catalogo_metadados:Tabela.etapaDeEnsino a owl:ObjectProperty ;
+    rdfs:label "etapaDeEnsino" ;
+    rdfs:comment """Etapa ou modalidade de ensino a que os dados se referem, segundo
+vocabulário controlado. Admite mais de um valor quando a tabela
+trata da transição entre etapas. Proposta de evolução do padrão.""" ;
+    rdfs:isDefinedBy <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl> ;
+    rdfs:domain catalogo_metadados:Tabela ;
+    rdfs:range catalogo_metadados:EtapaDeEnsino ;
+    rdfs:subPropertyOf gufo:hasReifiedQualityValue .
+
+catalogo_metadados:Tabela.programa a owl:ObjectProperty ;
+    rdfs:label "programa" ;
+    rdfs:comment """Programa, exame ou política pública de que a tabela trata, segundo
+vocabulário controlado. A organização já mantém essa taxonomia em
+artefato de documentação paralelo ao catálogo, mas o metadado não
+existe no padrão de descrição: é a falta deste campo que leva nomes de
+programa a serem declarados em campos destinados a organizações.
+Proposta de evolução do padrão.""" ;
+    rdfs:isDefinedBy <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl> ;
+    rdfs:domain catalogo_metadados:Tabela ;
+    rdfs:range catalogo_metadados:Programa ;
+    rdfs:subPropertyOf gufo:hasReifiedQualityValue .
+
+catalogo_metadados:Tabela.coberturaTemporal a owl:ObjectProperty ;
+    rdfs:label "coberturaTemporal" ;
+    rdfs:comment "Período coberto pelos dados. Proposta de evolução do padrão." ;
+    rdfs:isDefinedBy <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl> ;
+    rdfs:domain catalogo_metadados:Tabela ;
+    rdfs:range catalogo_metadados:PeriodoDeReferencia ;
+    rdfs:subPropertyOf gufo:hasReifiedQualityValue .
+
+catalogo_metadados:Organizacao.nome a owl:DatatypeProperty ;
+    rdfs:label "nome" ;
+    rdfs:comment "Denominação oficial da organização." ;
+    rdfs:isDefinedBy <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl> ;
+    rdfs:domain catalogo_metadados:Organizacao ;
+    rdfs:range xsd:string ;
+    rdfs:subPropertyOf gufo:hasQualityValue .
+
+catalogo_metadados:Organizacao.sigla a owl:DatatypeProperty ;
+    rdfs:label "sigla" ;
+    rdfs:comment "Sigla pela qual a organização é conhecida." ;
+    rdfs:isDefinedBy <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl> ;
+    rdfs:domain catalogo_metadados:Organizacao ;
+    rdfs:range xsd:string ;
+    rdfs:subPropertyOf gufo:hasQualityValue .
+
+catalogo_metadados:Catalogo.agrupa a owl:ObjectProperty ;
+    rdfs:label "agrupa" ;
+    rdfs:comment "Conjuntos de dados que o catálogo agrupa sob a mesma curadoria." ;
+    rdfs:isDefinedBy <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl> ;
+    rdfs:domain catalogo_metadados:Catalogo ;
+    rdfs:range catalogo_metadados:ConjuntoDeDados ;
+    rdfs:subPropertyOf [ owl:inverseOf gufo:isComponentOf ] .
+
+catalogo_metadados:ConjuntoDeDados.contem a owl:ObjectProperty ;
+    rdfs:label "contem" ;
+    rdfs:comment """Tabelas que o conjunto de dados reúne. A fonte não é declarada na tabela:
+é atributo do conjunto a que ela pertence, e alcançada por esta relação.""" ;
+    rdfs:isDefinedBy <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl> ;
+    rdfs:domain catalogo_metadados:ConjuntoDeDados ;
+    rdfs:range catalogo_metadados:Tabela ;
+    rdfs:subPropertyOf [ owl:inverseOf gufo:isComponentOf ] .
+
+catalogo_metadados:Organizacao.temUnidade a owl:ObjectProperty ;
+    rdfs:label "temUnidade" ;
+    rdfs:comment """Unidade organizacional que compõe outra organização. Desmembra a
+hierarquia hoje achatada em uma única cadeia de caracteres no metadado.""" ;
+    rdfs:isDefinedBy <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl> ;
+    rdfs:domain catalogo_metadados:Organizacao ;
+    rdfs:range catalogo_metadados:Organizacao ;
+    rdfs:subPropertyOf [ owl:inverseOf gufo:isComponentOf ] .
+
+catalogo_metadados:OrigemDeDados.conjuntoOriginado a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:label "conjuntoOriginado" ;
+    rdfs:isDefinedBy <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl> ;
+    rdfs:domain catalogo_metadados:OrigemDeDados ;
+    rdfs:range catalogo_metadados:ConjuntoOriginado ;
+    rdfs:subPropertyOf gufo:mediates .
+
+catalogo_metadados:OrigemDeDados.organizacaoFonte a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:label "organizacaoFonte" ;
+    rdfs:isDefinedBy <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl> ;
+    rdfs:domain catalogo_metadados:OrigemDeDados ;
+    rdfs:range catalogo_metadados:Fonte ;
+    rdfs:subPropertyOf gufo:mediates .
+
+catalogo_metadados:GestaoDeDados.tabelaGerida a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:label "tabelaGerida" ;
+    rdfs:isDefinedBy <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl> ;
+    rdfs:domain catalogo_metadados:GestaoDeDados ;
+    rdfs:range catalogo_metadados:TabelaGerida ;
+    rdfs:subPropertyOf gufo:mediates .
+
+catalogo_metadados:GestaoDeDados.organizacaoGestora a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:label "organizacaoGestora" ;
+    rdfs:isDefinedBy <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl> ;
+    rdfs:domain catalogo_metadados:GestaoDeDados ;
+    rdfs:range catalogo_metadados:Gestora ;
+    rdfs:subPropertyOf gufo:mediates .
+
+catalogo_metadados:TratamentoDeDados.tabelaTratada a owl:ObjectProperty, owl:FunctionalProperty ;
+    rdfs:label "tabelaTratada" ;
+    rdfs:isDefinedBy <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl> ;
+    rdfs:domain catalogo_metadados:TratamentoDeDados ;
+    rdfs:range catalogo_metadados:TabelaTratada ;
+    rdfs:subPropertyOf gufo:mediates .
+
+catalogo_metadados:TratamentoDeDados.organizacaoTratadora a
+        owl:ObjectProperty,
+        owl:FunctionalProperty ;
+    rdfs:label "organizacaoTratadora" ;
+    rdfs:isDefinedBy <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl> ;
+    rdfs:domain catalogo_metadados:TratamentoDeDados ;
+    rdfs:range catalogo_metadados:Tratadora ;
+    rdfs:subPropertyOf gufo:mediates .
+
+[] a owl:AllDisjointClasses ;
+    owl:members (
+        catalogo_metadados:Catalogo
+        catalogo_metadados:ConjuntoDeDados
+        catalogo_metadados:GestaoDeDados
+        catalogo_metadados:Organizacao
+        catalogo_metadados:OrigemDeDados
+        catalogo_metadados:Tabela
+        catalogo_metadados:TratamentoDeDados
+    ) .
+
+dcterms:description a owl:AnnotationProperty .
+
+vann:preferredNamespacePrefix a owl:AnnotationProperty .
+
+vann:preferredNamespaceUri a owl:AnnotationProperty .

@@ -1,0 +1,273 @@
+# A-box das oito tabelas selecionadas do inventario de 05/11/2026.
+# Campos factuais extraidos do metadados.csv; assunto, etapa de ensino,
+# programa e cobertura temporal atribuidos pelos autores, por nao existirem
+# no padrao de descricao do catalogo.
+#
+# A fonte e declarada no conjunto de dados, e nao na tabela: a tabela a
+# alcanca pela relacao de composicao. E por isso que ideb_brasil, que nao
+# declara metadado algum, ainda assim tem origem conhecida.
+
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd:  <http://www.w3.org/2001/XMLSchema#> .
+@prefix cat:  <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl#> .
+@prefix voc:  <https://allancosta.github.io/catalogo-metadados/vocabulario_catalogo.ttl#> .
+@prefix prog: <https://allancosta.github.io/catalogo-metadados/vocabulario_catalogo.ttl#prog_> .
+@prefix i:    <https://allancosta.github.io/catalogo-metadados/abox_catalogo.ttl#> .
+
+# ----------------------------------------------------------------- catalogo
+
+i:catalogo_mec a cat:Catalogo ;
+    rdfs:label "Catálogo de dados do Ministério da Educação" ;
+    cat:Catalogo.nome "Catálogo de dados do Ministério da Educação" ;
+    cat:Catalogo.agrupa i:educacao_inep_dados_abertos, i:educacao_fnde_dados_abertos, i:gold_acesso_ensino_superior .
+
+# -------------------------------------------------------- conjuntos de dados
+
+i:educacao_inep_dados_abertos a cat:ConjuntoDeDados ;
+    rdfs:label "educacao_inep_dados_abertos" ;
+    cat:ConjuntoDeDados.identificador "educacao_inep_dados_abertos" ;
+    cat:ConjuntoDeDados.camada cat:Camada.prata ;
+    cat:ConjuntoDeDados.contem i:censo_escolar, i:docente, i:ideb_brasil .
+
+i:educacao_fnde_dados_abertos a cat:ConjuntoDeDados ;
+    rdfs:label "educacao_fnde_dados_abertos" ;
+    cat:ConjuntoDeDados.identificador "educacao_fnde_dados_abertos" ;
+    cat:ConjuntoDeDados.camada cat:Camada.prata ;
+    cat:ConjuntoDeDados.contem i:pdde_eja .
+
+i:gold_acesso_ensino_superior a cat:ConjuntoDeDados ;
+    rdfs:label "gold_acesso_ensino_superior" ;
+    cat:ConjuntoDeDados.identificador "gold_acesso_ensino_superior" ;
+    cat:ConjuntoDeDados.camada cat:Camada.ouro ;
+    cat:ConjuntoDeDados.contem i:enem, i:prouni_oferta, i:trajetoria, i:sisu_inscrito .
+
+# ------------------------------------------------------------ organizacoes
+# As tres grafias do INEP no campo Fonte do catalogo apontam para esta IRI.
+
+i:inep a cat:Organizacao ;
+    rdfs:label "INEP" ;
+    cat:Organizacao.nome "Instituto Nacional de Estudos e Pesquisas Educacionais Anísio Teixeira" ;
+    cat:Organizacao.sigla "INEP" .
+
+i:fnde a cat:Organizacao ;
+    rdfs:label "FNDE" ;
+    cat:Organizacao.nome "Fundo Nacional de Desenvolvimento da Educação" ;
+    cat:Organizacao.sigla "FNDE" .
+
+i:mec a cat:Organizacao ;
+    rdfs:label "MEC" ;
+    cat:Organizacao.nome "Ministério da Educação" ;
+    cat:Organizacao.sigla "MEC" .
+
+i:setec a cat:Organizacao ;
+    rdfs:label "SETEC" ;
+    cat:Organizacao.nome "Secretaria de Educação Profissional e Tecnológica" ;
+    cat:Organizacao.sigla "SETEC" .
+
+i:sesu a cat:Organizacao ;
+    rdfs:label "SESU" ;
+    cat:Organizacao.nome "Secretaria de Educação Superior" ;
+    cat:Organizacao.sigla "SESU" .
+
+i:segape a cat:Organizacao ;
+    rdfs:label "SEGAPE" ;
+    cat:Organizacao.nome "Secretaria de Gestão da Informação, Inovação e Avaliação de Políticas Educacionais" ;
+    cat:Organizacao.sigla "SEGAPE" .
+
+i:mds a cat:Organizacao ;
+    rdfs:label "MDS" ;
+    cat:Organizacao.nome "Ministério do Desenvolvimento e Assistência Social, Família e Combate à Fome" ;
+    cat:Organizacao.sigla "MDS" .
+
+# Desmembra a cadeia "Ministerio da Educacao/Secretaria ... (SETEC)".
+i:mec cat:Organizacao.temUnidade i:setec, i:sesu, i:segape .
+
+# ------------------------------------------------------------------ tabelas
+
+i:censo_escolar a cat:Tabela, cat:TabelaSubdocumentada ;
+    rdfs:label "inep_censo_escolar_educacao_basica" ;
+    cat:Tabela.identificador "educacao_inep_dados_abertos.inep_censo_escolar_educacao_basica" ;
+    cat:Tabela.descricao "Dados do Censo Escolar para Educação Básica a partir de 2007." ;
+    cat:Tabela.nivelObservacao "id_entidade", "ano" ;
+    cat:Tabela.particao "ano", "sigla_uf", "id_municipio" ;
+    cat:Tabela.ultimaModificacao "2026-07-30T15:23:37Z"^^xsd:dateTime ;
+    cat:Tabela.assunto voc:escolasInfraestrutura, voc:matriculas, voc:docentes, voc:turmas ;
+    cat:Tabela.etapaDeEnsino voc:educacaoBasica ;
+    cat:Tabela.programa prog:censoEscolar ;
+    cat:Tabela.coberturaTemporal i:periodo_censo_escolar .
+
+i:periodo_censo_escolar a cat:PeriodoDeReferencia ;
+    cat:PeriodoDeReferencia.anoInicial 2007 .
+
+i:docente a cat:Tabela, cat:TabelaSubdocumentada ;
+    rdfs:label "inep_docente" ;
+    cat:Tabela.identificador "educacao_inep_dados_abertos.inep_docente" ;
+    cat:Tabela.descricao "Tabela contendo dados de quantitativo de docentes do Brasil, estados e municípios pelo INEP" ;
+    cat:Tabela.nivelObservacao "id_ibge" ;
+    cat:Tabela.particao "territorio" ;
+    cat:Tabela.ultimaModificacao "2025-07-23T21:25:38Z"^^xsd:dateTime ;
+    cat:Tabela.assunto voc:docentes ;
+    cat:Tabela.etapaDeEnsino voc:educacaoBasica ;
+    cat:Tabela.programa prog:censoEscolar .
+
+i:ideb_brasil a cat:Tabela, cat:TabelaSubdocumentada ;
+    rdfs:label "ideb_brasil" ;
+    cat:Tabela.identificador "educacao_inep_dados_abertos.ideb_brasil" ;
+    cat:Tabela.ultimaModificacao "2025-02-12T22:06:48Z"^^xsd:dateTime .
+
+i:enem a cat:Tabela, cat:TabelaDocumentada ;
+    rdfs:label "gold_acesso_ensino_superior_enem" ;
+    cat:Tabela.identificador "gold_acesso_ensino_superior.gold_acesso_ensino_superior_enem" ;
+    cat:Tabela.descricao "Quantidade de inscritos no Exame Nacional do Ensino Médio (ENEM) por ano, município de inscrição, município de prova e características demográficas, socioeconômicas e de participação nos programas de acesso ao ensino superior (SISU, ProUni, FIES) e em programas sociais (CadÚnico, Bolsa Família), com soma e quantidade das notas por área." ;
+    cat:Tabela.nivelObservacao "ano", "id_uf", "sigla_uf", "id_municipio", "municipio", "id_municipio_prova", "tipo_escola", "tipo_ensino", "sexo", "idade", "cor_raca", "situacao_conclusao", "ano_conclusao", "indicador_treineiro", "indicador_unidade_prisional", "dependencia_administrativa_escola", "indicador_pcd", "indicador_presenca_todas_provas", "indicador_presenca", "indicador_confirmado", "indicador_participante_sisu", "indicador_participante_prouni", "indicador_participante_fies", "indicador_cad_unico", "indicador_bolsa_familia", "ano_referencia_cadunico" ;
+    cat:Tabela.particao "ano" ;
+    cat:Tabela.periodicidadeDeclarada cat:Periodicidade.anual ;
+    cat:Tabela.ultimaModificacao "2026-11-05T22:36:55Z"^^xsd:dateTime ;
+    cat:Tabela.assunto voc:acessoEnsinoSuperior, voc:perfilSocioeconomico ;
+    cat:Tabela.etapaDeEnsino voc:ensinoSuperior ;
+    cat:Tabela.programa prog:enem .
+
+i:prouni_oferta a cat:Tabela, cat:TabelaDocumentada ;
+    rdfs:label "gold_acesso_ensino_superior_prouni_oferta" ;
+    cat:Tabela.identificador "gold_acesso_ensino_superior.gold_acesso_ensino_superior_prouni_oferta" ;
+    cat:Tabela.descricao "Base de oferta de bolsas do ProUni, contendo informações sobre mantenedoras, IES, campi, cursos e quantidades de bolsas por tipo e modalidade." ;
+    cat:Tabela.nivelObservacao "ano", "semestre", "mantenedora", "id_campus", "id_curso", "curso", "turno", "grau", "modalidade_ensino", "tipo_bolsa", "categoria_bolsa", "quantidade_bolsas" ;
+    cat:Tabela.particao "ano", "semestre" ;
+    cat:Tabela.periodicidadeDeclarada cat:Periodicidade.semestral ;
+    cat:Tabela.ultimaModificacao "2026-11-05T06:12:51Z"^^xsd:dateTime ;
+    cat:Tabela.assunto voc:instituicoesEnsinoSuperior, voc:cursosGraduacao ;
+    cat:Tabela.etapaDeEnsino voc:ensinoSuperior ;
+    cat:Tabela.programa prog:prouni .
+
+i:trajetoria a cat:Tabela, cat:TabelaDocumentada ;
+    rdfs:label "gold_acesso_ensino_superior_trajetoria_concluinte" ;
+    cat:Tabela.identificador "gold_acesso_ensino_superior.gold_acesso_ensino_superior_trajetoria_concluinte" ;
+    cat:Tabela.descricao "Dados agregados da trajetória dos concluintes do Ensino Médio da rede pública (federal, estadual e municipal) rumo ao ensino superior: inscrição e presença no ENEM do ano de conclusão, inscrição e aprovação no SISU, inscrição e aprovação no ProUni, inclusão como bolsista ProUni e inscrição no FIES. Os concluintes são os estudantes cadastrados no SGP nas séries finais do Ensino Médio Regular, Técnico Integrado e Normal/Magistério dos ciclos 2024 e 2025 (data de corte de 16/07/2025 para ambos os ciclos), desagregados por município e características da escola, etapa, modalidade, sexo, raça/cor, vínculo com o CadÚnico e nota no ENEM. Permite análise do funil de acesso ao ensino superior por perfil socioeconômico e demográfico." ;
+    cat:Tabela.nivelObservacao "ano_enem", "id_municipio", "dependencia_administrativa", "localizacao", "etapa_serie", "sexo", "raca_cor", "cat_cadunico", "indicadores de participação e nota_enem" ;
+    cat:Tabela.periodicidadeDeclarada cat:Periodicidade.anual ;
+    cat:Tabela.ultimaModificacao "2026-11-05T19:51:01Z"^^xsd:dateTime ;
+    cat:Tabela.assunto voc:trajetoriaSuperior, voc:perfilSocioeconomico ;
+    cat:Tabela.etapaDeEnsino voc:ensinoMedio, voc:ensinoSuperior ;
+    cat:Tabela.programa prog:enem, prog:sisu, prog:prouni, prog:fies ;
+    cat:Tabela.coberturaTemporal i:periodo_trajetoria .
+
+i:periodo_trajetoria a cat:PeriodoDeReferencia ;
+    cat:PeriodoDeReferencia.anoInicial 2024 ;
+    cat:PeriodoDeReferencia.anoFinal 2025 ;
+    cat:PeriodoDeReferencia.dataDeCorte "2025-07-16"^^xsd:date .
+
+i:sisu_inscrito a cat:Tabela, cat:TabelaDocumentada ;
+    rdfs:label "gold_acesso_ensino_superior_sisu_inscrito" ;
+    cat:Tabela.identificador "gold_acesso_ensino_superior.gold_acesso_ensino_superior_sisu_inscrito" ;
+    cat:Tabela.descricao "Dados de inscrições no Sistema de Seleção Unificada (SISU), contendo informações do candidato, curso, instituição de ensino superior. Período Referência: 2024 a 2026 - 1ª Edição." ;
+    cat:Tabela.nivelObservacao "quantidade_candidatos", "ano", "curso" ;
+    cat:Tabela.particao "ano" ;
+    cat:Tabela.periodicidadeDeclarada cat:Periodicidade.anual ;
+    cat:Tabela.ultimaModificacao "2026-11-05T11:17:47Z"^^xsd:dateTime ;
+    cat:Tabela.assunto voc:instituicoesEnsinoSuperior, voc:cursosGraduacao ;
+    cat:Tabela.etapaDeEnsino voc:ensinoSuperior ;
+    cat:Tabela.programa prog:sisu ;
+    cat:Tabela.coberturaTemporal i:periodo_sisu_inscrito .
+
+i:periodo_sisu_inscrito a cat:PeriodoDeReferencia ;
+    cat:PeriodoDeReferencia.anoInicial 2024 ;
+    cat:PeriodoDeReferencia.anoFinal 2026 .
+
+i:pdde_eja a cat:Tabela, cat:TabelaSubdocumentada ;
+    rdfs:label "fnde_pdde_equidade_adesao_empenho_educacao_eja" ;
+    cat:Tabela.identificador "educacao_fnde_dados_abertos.fnde_pdde_equidade_adesao_empenho_educacao_eja" ;
+    cat:Tabela.descricao "Dados sobre a quantidade de escolas que aderiram ao programa, quantidade de matrículas na modalidade de EJA nestas escolas e os valores totais de custeio e de capital do PDDE Equidade – Educação de Jovens e Adultos (EJA)." ;
+    cat:Tabela.nivelObservacao "ano", "id_escola", "id_municipio" ;
+    cat:Tabela.particao "id_estado", "id_municipio" ;
+    cat:Tabela.ultimaModificacao "2026-04-29T22:29:38Z"^^xsd:dateTime ;
+    cat:Tabela.assunto voc:matriculas ;
+    cat:Tabela.etapaDeEnsino voc:eja ;
+    cat:Tabela.programa prog:pdde .
+
+# ---------------------------------------------------------------- relatores
+# Os tipos Fonte, Gestora, Tratadora e os papeis de conjunto e de tabela nao
+# sao afirmados: o reasoner os deriva do rdfs:range das mediacoes.
+
+# Origem: do conjunto de dados, nao da tabela.
+
+i:origem_educacao_inep_dados_abertos_inep a cat:OrigemDeDados ;
+    cat:OrigemDeDados.conjuntoOriginado i:educacao_inep_dados_abertos ;
+    cat:OrigemDeDados.organizacaoFonte i:inep .
+
+i:origem_educacao_fnde_dados_abertos_fnde a cat:OrigemDeDados ;
+    cat:OrigemDeDados.conjuntoOriginado i:educacao_fnde_dados_abertos ;
+    cat:OrigemDeDados.organizacaoFonte i:fnde .
+
+i:origem_gold_acesso_ensino_superior_inep a cat:OrigemDeDados ;
+    cat:OrigemDeDados.conjuntoOriginado i:gold_acesso_ensino_superior ;
+    cat:OrigemDeDados.organizacaoFonte i:inep .
+
+i:origem_gold_acesso_ensino_superior_sesu a cat:OrigemDeDados ;
+    cat:OrigemDeDados.conjuntoOriginado i:gold_acesso_ensino_superior ;
+    cat:OrigemDeDados.organizacaoFonte i:sesu .
+
+i:origem_gold_acesso_ensino_superior_fnde a cat:OrigemDeDados ;
+    cat:OrigemDeDados.conjuntoOriginado i:gold_acesso_ensino_superior ;
+    cat:OrigemDeDados.organizacaoFonte i:fnde .
+
+i:origem_gold_acesso_ensino_superior_mds a cat:OrigemDeDados ;
+    cat:OrigemDeDados.conjuntoOriginado i:gold_acesso_ensino_superior ;
+    cat:OrigemDeDados.organizacaoFonte i:mds .
+
+# Gestao e tratamento: da tabela.
+
+i:gestao_censo_escolar a cat:GestaoDeDados ;
+    cat:GestaoDeDados.tabelaGerida i:censo_escolar ;
+    cat:GestaoDeDados.organizacaoGestora i:mec .
+
+i:tratamento_censo_escolar a cat:TratamentoDeDados ;
+    cat:TratamentoDeDados.tabelaTratada i:censo_escolar ;
+    cat:TratamentoDeDados.organizacaoTratadora i:segape .
+
+i:gestao_docente a cat:GestaoDeDados ;
+    cat:GestaoDeDados.tabelaGerida i:docente ;
+    cat:GestaoDeDados.organizacaoGestora i:setec .
+
+i:tratamento_docente a cat:TratamentoDeDados ;
+    cat:TratamentoDeDados.tabelaTratada i:docente ;
+    cat:TratamentoDeDados.organizacaoTratadora i:segape .
+
+i:gestao_enem a cat:GestaoDeDados ;
+    cat:GestaoDeDados.tabelaGerida i:enem ;
+    cat:GestaoDeDados.organizacaoGestora i:mec .
+
+i:tratamento_enem a cat:TratamentoDeDados ;
+    cat:TratamentoDeDados.tabelaTratada i:enem ;
+    cat:TratamentoDeDados.organizacaoTratadora i:segape .
+
+i:gestao_prouni_oferta a cat:GestaoDeDados ;
+    cat:GestaoDeDados.tabelaGerida i:prouni_oferta ;
+    cat:GestaoDeDados.organizacaoGestora i:sesu .
+
+i:tratamento_prouni_oferta a cat:TratamentoDeDados ;
+    cat:TratamentoDeDados.tabelaTratada i:prouni_oferta ;
+    cat:TratamentoDeDados.organizacaoTratadora i:segape .
+
+i:gestao_trajetoria a cat:GestaoDeDados ;
+    cat:GestaoDeDados.tabelaGerida i:trajetoria ;
+    cat:GestaoDeDados.organizacaoGestora i:mec .
+
+i:tratamento_trajetoria a cat:TratamentoDeDados ;
+    cat:TratamentoDeDados.tabelaTratada i:trajetoria ;
+    cat:TratamentoDeDados.organizacaoTratadora i:segape .
+
+i:gestao_sisu_inscrito a cat:GestaoDeDados ;
+    cat:GestaoDeDados.tabelaGerida i:sisu_inscrito ;
+    cat:GestaoDeDados.organizacaoGestora i:sesu .
+
+i:tratamento_sisu_inscrito a cat:TratamentoDeDados ;
+    cat:TratamentoDeDados.tabelaTratada i:sisu_inscrito ;
+    cat:TratamentoDeDados.organizacaoTratadora i:segape .
+
+i:gestao_pdde_eja a cat:GestaoDeDados ;
+    cat:GestaoDeDados.tabelaGerida i:pdde_eja ;
+    cat:GestaoDeDados.organizacaoGestora i:mec .
+
+i:tratamento_pdde_eja a cat:TratamentoDeDados ;
+    cat:TratamentoDeDados.tabelaTratada i:pdde_eja ;
+    cat:TratamentoDeDados.organizacaoTratadora i:segape .

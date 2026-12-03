@@ -1,0 +1,346 @@
+# Vocabulários controlados para a ontologia catalogo_metadados.
+# Gerado por gerar_vocabulario.py a partir de vocabulario/vocabulario.yml.
+# Os conceitos foram derivados por leitura das descrições das tabelas
+# analisadas; nenhum destes metadados existe no padrão atual do catálogo.
+
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
+@prefix cat:  <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl#> .
+@prefix voc:  <https://allancosta.github.io/catalogo-metadados/vocabulario_catalogo.ttl#> .
+@prefix prog: <https://allancosta.github.io/catalogo-metadados/vocabulario_catalogo.ttl#prog_> .
+
+# =====================================================================
+# Assuntos dos dados educacionais — 30 conceitos, 7 de topo
+# =====================================================================
+
+voc:assuntos a skos:ConceptScheme ;
+    skos:prefLabel "Assuntos dos dados educacionais"@pt-br ;
+    dct:description "Vocabulário de assuntos para classificação temática dos conjuntos de dados do catálogo."@pt-br ;
+    skos:hasTopConcept voc:censoCadastro, voc:avaliacaoDesempenho, voc:fluxoEscolar, voc:perfilSocioeconomico, voc:acessoEnsinoSuperior, voc:financiamentoProgramas, voc:documentacaoReferencia .
+
+voc:censoCadastro a skos:Concept, cat:Assunto ;
+    cat:Assunto.codigo "censoCadastro" ;
+    skos:inScheme voc:assuntos ;
+    skos:topConceptOf voc:assuntos ;
+    skos:prefLabel "Censo e cadastro educacional"@pt-br ;
+    skos:narrower voc:escolasInfraestrutura, voc:matriculas, voc:docentes, voc:turmas, voc:gestoresEscolares, voc:instituicoesEnsinoSuperior, voc:cursosGraduacao .
+
+voc:escolasInfraestrutura a skos:Concept, cat:Assunto ;
+    cat:Assunto.codigo "escolasInfraestrutura" ;
+    skos:inScheme voc:assuntos ;
+    skos:broader voc:censoCadastro ;
+    skos:prefLabel "Escolas e infraestrutura"@pt-br .
+
+voc:matriculas a skos:Concept, cat:Assunto ;
+    cat:Assunto.codigo "matriculas" ;
+    skos:inScheme voc:assuntos ;
+    skos:broader voc:censoCadastro ;
+    skos:prefLabel "Matrículas"@pt-br .
+
+voc:docentes a skos:Concept, cat:Assunto ;
+    cat:Assunto.codigo "docentes" ;
+    skos:inScheme voc:assuntos ;
+    skos:broader voc:censoCadastro ;
+    skos:prefLabel "Docentes"@pt-br .
+
+voc:turmas a skos:Concept, cat:Assunto ;
+    cat:Assunto.codigo "turmas" ;
+    skos:inScheme voc:assuntos ;
+    skos:broader voc:censoCadastro ;
+    skos:prefLabel "Turmas"@pt-br .
+
+voc:gestoresEscolares a skos:Concept, cat:Assunto ;
+    cat:Assunto.codigo "gestoresEscolares" ;
+    skos:inScheme voc:assuntos ;
+    skos:broader voc:censoCadastro ;
+    skos:prefLabel "Gestores escolares"@pt-br .
+
+voc:instituicoesEnsinoSuperior a skos:Concept, cat:Assunto ;
+    cat:Assunto.codigo "instituicoesEnsinoSuperior" ;
+    skos:inScheme voc:assuntos ;
+    skos:broader voc:censoCadastro ;
+    skos:prefLabel "Instituições de ensino superior"@pt-br ;
+    skos:altLabel "IES"@pt-br .
+
+voc:cursosGraduacao a skos:Concept, cat:Assunto ;
+    cat:Assunto.codigo "cursosGraduacao" ;
+    skos:inScheme voc:assuntos ;
+    skos:broader voc:censoCadastro ;
+    skos:prefLabel "Cursos de graduação"@pt-br .
+
+voc:avaliacaoDesempenho a skos:Concept, cat:Assunto ;
+    cat:Assunto.codigo "avaliacaoDesempenho" ;
+    skos:inScheme voc:assuntos ;
+    skos:topConceptOf voc:assuntos ;
+    skos:prefLabel "Avaliação e desempenho"@pt-br ;
+    skos:narrower voc:saeb, voc:enem, voc:enade, voc:ideb, voc:qualidadeCurso, voc:alfabetizacao .
+
+voc:saeb a skos:Concept, cat:Assunto ;
+    cat:Assunto.codigo "saeb" ;
+    skos:inScheme voc:assuntos ;
+    skos:broader voc:avaliacaoDesempenho ;
+    skos:prefLabel "SAEB"@pt-br ;
+    skos:altLabel "Sistema de Avaliação da Educação Básica"@pt-br .
+
+voc:enem a skos:Concept, cat:Assunto ;
+    cat:Assunto.codigo "enem" ;
+    skos:inScheme voc:assuntos ;
+    skos:broader voc:avaliacaoDesempenho ;
+    skos:prefLabel "ENEM"@pt-br ;
+    skos:altLabel "Exame Nacional do Ensino Médio"@pt-br, "Enem"@pt-br .
+
+voc:enade a skos:Concept, cat:Assunto ;
+    cat:Assunto.codigo "enade" ;
+    skos:inScheme voc:assuntos ;
+    skos:broader voc:avaliacaoDesempenho ;
+    skos:prefLabel "ENADE"@pt-br .
+
+voc:ideb a skos:Concept, cat:Assunto ;
+    cat:Assunto.codigo "ideb" ;
+    skos:inScheme voc:assuntos ;
+    skos:broader voc:avaliacaoDesempenho ;
+    skos:prefLabel "IDEB"@pt-br ;
+    skos:altLabel "Índice de Desenvolvimento da Educação Básica"@pt-br .
+
+voc:qualidadeCurso a skos:Concept, cat:Assunto ;
+    cat:Assunto.codigo "qualidadeCurso" ;
+    skos:inScheme voc:assuntos ;
+    skos:broader voc:avaliacaoDesempenho ;
+    skos:prefLabel "Indicadores de qualidade de curso"@pt-br ;
+    skos:altLabel "CPC, IGC, IDD"@pt-br .
+
+voc:alfabetizacao a skos:Concept, cat:Assunto ;
+    cat:Assunto.codigo "alfabetizacao" ;
+    skos:inScheme voc:assuntos ;
+    skos:broader voc:avaliacaoDesempenho ;
+    skos:prefLabel "Alfabetização"@pt-br .
+
+voc:fluxoEscolar a skos:Concept, cat:Assunto ;
+    cat:Assunto.codigo "fluxoEscolar" ;
+    skos:inScheme voc:assuntos ;
+    skos:topConceptOf voc:assuntos ;
+    skos:prefLabel "Fluxo escolar e trajetória"@pt-br ;
+    skos:narrower voc:rendimentoEscolar, voc:distorcaoIdadeSerie, voc:taxasTransicao, voc:trajetoriaSuperior .
+
+voc:rendimentoEscolar a skos:Concept, cat:Assunto ;
+    cat:Assunto.codigo "rendimentoEscolar" ;
+    skos:inScheme voc:assuntos ;
+    skos:broader voc:fluxoEscolar ;
+    skos:prefLabel "Rendimento escolar"@pt-br .
+
+voc:distorcaoIdadeSerie a skos:Concept, cat:Assunto ;
+    cat:Assunto.codigo "distorcaoIdadeSerie" ;
+    skos:inScheme voc:assuntos ;
+    skos:broader voc:fluxoEscolar ;
+    skos:prefLabel "Distorção idade-série"@pt-br .
+
+voc:taxasTransicao a skos:Concept, cat:Assunto ;
+    cat:Assunto.codigo "taxasTransicao" ;
+    skos:inScheme voc:assuntos ;
+    skos:broader voc:fluxoEscolar ;
+    skos:prefLabel "Taxas de transição"@pt-br .
+
+voc:trajetoriaSuperior a skos:Concept, cat:Assunto ;
+    cat:Assunto.codigo "trajetoriaSuperior" ;
+    skos:inScheme voc:assuntos ;
+    skos:broader voc:fluxoEscolar ;
+    skos:prefLabel "Trajetória no ensino superior"@pt-br .
+
+voc:perfilSocioeconomico a skos:Concept, cat:Assunto ;
+    cat:Assunto.codigo "perfilSocioeconomico" ;
+    skos:inScheme voc:assuntos ;
+    skos:topConceptOf voc:assuntos ;
+    skos:prefLabel "Perfil socioeconômico"@pt-br ;
+    skos:altLabel "INSE, NSE"@pt-br .
+
+voc:acessoEnsinoSuperior a skos:Concept, cat:Assunto ;
+    cat:Assunto.codigo "acessoEnsinoSuperior" ;
+    skos:inScheme voc:assuntos ;
+    skos:topConceptOf voc:assuntos ;
+    skos:prefLabel "Acesso ao ensino superior"@pt-br ;
+    skos:narrower voc:sisu, voc:prouni, voc:fies .
+
+voc:sisu a skos:Concept, cat:Assunto ;
+    cat:Assunto.codigo "sisu" ;
+    skos:inScheme voc:assuntos ;
+    skos:broader voc:acessoEnsinoSuperior ;
+    skos:prefLabel "SISU"@pt-br .
+
+voc:prouni a skos:Concept, cat:Assunto ;
+    cat:Assunto.codigo "prouni" ;
+    skos:inScheme voc:assuntos ;
+    skos:broader voc:acessoEnsinoSuperior ;
+    skos:prefLabel "ProUni"@pt-br ;
+    skos:altLabel "PROUNI"@pt-br .
+
+voc:fies a skos:Concept, cat:Assunto ;
+    cat:Assunto.codigo "fies" ;
+    skos:inScheme voc:assuntos ;
+    skos:broader voc:acessoEnsinoSuperior ;
+    skos:prefLabel "FIES"@pt-br .
+
+voc:financiamentoProgramas a skos:Concept, cat:Assunto ;
+    cat:Assunto.codigo "financiamentoProgramas" ;
+    skos:inScheme voc:assuntos ;
+    skos:topConceptOf voc:assuntos ;
+    skos:prefLabel "Financiamento e programas"@pt-br ;
+    skos:narrower voc:pdde .
+
+voc:pdde a skos:Concept, cat:Assunto ;
+    cat:Assunto.codigo "pdde" ;
+    skos:inScheme voc:assuntos ;
+    skos:broader voc:financiamentoProgramas ;
+    skos:prefLabel "PDDE"@pt-br ;
+    skos:altLabel "Programa Dinheiro Direto na Escola"@pt-br .
+
+voc:documentacaoReferencia a skos:Concept, cat:Assunto ;
+    cat:Assunto.codigo "documentacaoReferencia" ;
+    skos:inScheme voc:assuntos ;
+    skos:topConceptOf voc:assuntos ;
+    skos:prefLabel "Documentação de referência"@pt-br ;
+    skos:narrower voc:dicionarioVariaveis, voc:sinopseEstatistica .
+
+voc:dicionarioVariaveis a skos:Concept, cat:Assunto ;
+    cat:Assunto.codigo "dicionarioVariaveis" ;
+    skos:inScheme voc:assuntos ;
+    skos:broader voc:documentacaoReferencia ;
+    skos:prefLabel "Dicionário de variáveis"@pt-br .
+
+voc:sinopseEstatistica a skos:Concept, cat:Assunto ;
+    cat:Assunto.codigo "sinopseEstatistica" ;
+    skos:inScheme voc:assuntos ;
+    skos:broader voc:documentacaoReferencia ;
+    skos:prefLabel "Sinopse estatística"@pt-br .
+
+# =====================================================================
+# Etapas e modalidades de ensino — 8 conceitos, 4 de topo
+# =====================================================================
+
+voc:etapas a skos:ConceptScheme ;
+    skos:prefLabel "Etapas e modalidades de ensino"@pt-br ;
+    dct:description "Vocabulário de etapas e modalidades a que um conjunto de dados se refere."@pt-br ;
+    skos:hasTopConcept voc:educacaoBasica, voc:educacaoProfissional, voc:ensinoSuperior, voc:educacaoEspecial .
+
+voc:educacaoBasica a skos:Concept, cat:EtapaDeEnsino ;
+    cat:EtapaDeEnsino.codigo "educacaoBasica" ;
+    skos:inScheme voc:etapas ;
+    skos:topConceptOf voc:etapas ;
+    skos:prefLabel "Educação básica"@pt-br ;
+    skos:narrower voc:educacaoInfantil, voc:ensinoFundamental, voc:ensinoMedio, voc:eja .
+
+voc:educacaoInfantil a skos:Concept, cat:EtapaDeEnsino ;
+    cat:EtapaDeEnsino.codigo "educacaoInfantil" ;
+    skos:inScheme voc:etapas ;
+    skos:broader voc:educacaoBasica ;
+    skos:prefLabel "Educação infantil"@pt-br .
+
+voc:ensinoFundamental a skos:Concept, cat:EtapaDeEnsino ;
+    cat:EtapaDeEnsino.codigo "ensinoFundamental" ;
+    skos:inScheme voc:etapas ;
+    skos:broader voc:educacaoBasica ;
+    skos:prefLabel "Ensino fundamental"@pt-br .
+
+voc:ensinoMedio a skos:Concept, cat:EtapaDeEnsino ;
+    cat:EtapaDeEnsino.codigo "ensinoMedio" ;
+    skos:inScheme voc:etapas ;
+    skos:broader voc:educacaoBasica ;
+    skos:prefLabel "Ensino médio"@pt-br .
+
+voc:eja a skos:Concept, cat:EtapaDeEnsino ;
+    cat:EtapaDeEnsino.codigo "eja" ;
+    skos:inScheme voc:etapas ;
+    skos:broader voc:educacaoBasica ;
+    skos:prefLabel "Educação de jovens e adultos"@pt-br ;
+    skos:altLabel "EJA"@pt-br .
+
+voc:educacaoProfissional a skos:Concept, cat:EtapaDeEnsino ;
+    cat:EtapaDeEnsino.codigo "educacaoProfissional" ;
+    skos:inScheme voc:etapas ;
+    skos:topConceptOf voc:etapas ;
+    skos:prefLabel "Educação profissional e técnica"@pt-br .
+
+voc:ensinoSuperior a skos:Concept, cat:EtapaDeEnsino ;
+    cat:EtapaDeEnsino.codigo "ensinoSuperior" ;
+    skos:inScheme voc:etapas ;
+    skos:topConceptOf voc:etapas ;
+    skos:prefLabel "Ensino superior"@pt-br .
+
+voc:educacaoEspecial a skos:Concept, cat:EtapaDeEnsino ;
+    cat:EtapaDeEnsino.codigo "educacaoEspecial" ;
+    skos:inScheme voc:etapas ;
+    skos:topConceptOf voc:etapas ;
+    skos:prefLabel "Educação especial"@pt-br .
+
+# =====================================================================
+# Programas e exames educacionais — 7 conceitos, 7 de topo
+# =====================================================================
+
+prog:programas a skos:ConceptScheme ;
+    skos:prefLabel "Programas e exames educacionais"@pt-br ;
+    dct:description "Vocabulário de programas, exames e políticas públicas de que um conjunto de dados trata."@pt-br ;
+    skos:hasTopConcept prog:censoEscolar, prog:indicadoresEducacionaisInep, prog:enem, prog:sisu, prog:prouni, prog:fies, prog:pdde .
+
+prog:censoEscolar a skos:Concept, cat:Programa ;
+    cat:Programa.codigo "censoEscolar" ;
+    skos:inScheme prog:programas ;
+    skos:topConceptOf prog:programas ;
+    skos:prefLabel "Censo Escolar"@pt-br .
+
+prog:indicadoresEducacionaisInep a skos:Concept, cat:Programa ;
+    cat:Programa.codigo "indicadoresEducacionaisInep" ;
+    skos:inScheme prog:programas ;
+    skos:topConceptOf prog:programas ;
+    skos:prefLabel "Indicadores Educacionais (INEP)"@pt-br .
+
+prog:enem a skos:Concept, cat:Programa ;
+    cat:Programa.codigo "enem" ;
+    skos:inScheme prog:programas ;
+    skos:topConceptOf prog:programas ;
+    skos:prefLabel "ENEM"@pt-br ;
+    skos:altLabel "Exame Nacional do Ensino Médio"@pt-br, "Enem"@pt-br .
+
+prog:sisu a skos:Concept, cat:Programa ;
+    cat:Programa.codigo "sisu" ;
+    skos:inScheme prog:programas ;
+    skos:topConceptOf prog:programas ;
+    skos:prefLabel "SISU"@pt-br ;
+    skos:altLabel "Sistema de Seleção Unificada"@pt-br .
+
+prog:prouni a skos:Concept, cat:Programa ;
+    cat:Programa.codigo "prouni" ;
+    skos:inScheme prog:programas ;
+    skos:topConceptOf prog:programas ;
+    skos:prefLabel "ProUni"@pt-br ;
+    skos:altLabel "PROUNI"@pt-br, "Programa Universidade para Todos"@pt-br .
+
+prog:fies a skos:Concept, cat:Programa ;
+    cat:Programa.codigo "fies" ;
+    skos:inScheme prog:programas ;
+    skos:topConceptOf prog:programas ;
+    skos:prefLabel "FIES"@pt-br ;
+    skos:altLabel "Fundo de Financiamento Estudantil"@pt-br .
+
+prog:pdde a skos:Concept, cat:Programa ;
+    cat:Programa.codigo "pdde" ;
+    skos:inScheme prog:programas ;
+    skos:topConceptOf prog:programas ;
+    skos:prefLabel "PDDE"@pt-br ;
+    skos:altLabel "Programa Dinheiro Direto na Escola"@pt-br .
+
+# ---------------------------------------------------------------------
+# Alinhamento dos atributos a vocabulário padrão, e dos esquemas entre
+# si. A construção do eixo de programa revelou que alguns conceitos do
+# eixo de assunto são, na verdade, programas: a duplicação fica
+# registrada com skos:exactMatch em vez de corrigida, e a consolidação
+# é indicada como trabalho futuro.
+# ---------------------------------------------------------------------
+
+voc:censoCadastro skos:relatedMatch prog:censoEscolar .
+voc:enem skos:exactMatch prog:enem .
+voc:sisu skos:exactMatch prog:sisu .
+voc:prouni skos:exactMatch prog:prouni .
+voc:fies skos:exactMatch prog:fies .
+voc:pdde skos:exactMatch prog:pdde .
+cat:Tabela.assunto rdfs:subPropertyOf dcat:theme .

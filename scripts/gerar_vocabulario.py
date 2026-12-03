@@ -109,6 +109,11 @@ def emitir(conceito, pre, esquema_iri, pai, tipo):
     # Dois tipos: skos:Concept dá a semântica de vocabulário; cat:<tipo> é o
     # que satisfaz o rdfs:range que o Tonto gerou para o atributo da Tabela.
     w('%s a skos:Concept, cat:%s ;' % (iri, tipo))
+
+    # O componente do tipo de dado. É obrigatório no modelo, então sem esta
+    # linha a validação SHACL acusa a falta em cada conceito.
+    w('    cat:%s.codigo "%s" ;' % (tipo, conceito['id']))
+
     w('    skos:inScheme %s ;' % esquema_iri)
 
     # Conceito de topo se liga ao esquema; os demais se ligam ao pai.

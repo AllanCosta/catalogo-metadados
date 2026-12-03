@@ -1,0 +1,31 @@
+# CQ4 - Quais organizacoes se relacionam com tabelas sobre um mesmo
+#       assunto, e em que papel?
+# Atravessa os tres relatores e os dois niveis: gestora e tratadora
+# pendem da tabela, fonte pende do conjunto que a contem.
+
+PREFIX cat:  <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl#>
+PREFIX voc:  <https://allancosta.github.io/catalogo-metadados/vocabulario_catalogo.ttl#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+
+SELECT DISTINCT ?assunto ?sigla ?papel
+FROM <https://allancosta.github.io/catalogo-metadados/grafo>
+WHERE {
+  ?tabela cat:Tabela.assunto voc:instituicoesEnsinoSuperior .
+  voc:instituicoesEnsinoSuperior skos:prefLabel ?assunto .
+  {
+    ?conjunto cat:ConjuntoDeDados.contem ?tabela .
+    ?r cat:OrigemDeDados.conjuntoOriginado ?conjunto ;
+       cat:OrigemDeDados.organizacaoFonte ?org .
+    BIND("fonte" AS ?papel)
+  } UNION {
+    ?r cat:GestaoDeDados.tabelaGerida ?tabela ;
+       cat:GestaoDeDados.organizacaoGestora ?org .
+    BIND("gestora" AS ?papel)
+  } UNION {
+    ?r cat:TratamentoDeDados.tabelaTratada ?tabela ;
+       cat:TratamentoDeDados.organizacaoTratadora ?org .
+    BIND("tratadora" AS ?papel)
+  }
+  ?org cat:Organizacao.sigla ?sigla .
+}
+ORDER BY ?sigla ?papel

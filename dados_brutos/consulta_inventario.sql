@@ -17,12 +17,17 @@
 -- em TABLE_OPTIONS sob option_name = 'description'. O valor vem devolvido
 -- já entre aspas, por ser o literal da opção — é por isso que o parser
 -- começa removendo as aspas externas.
+--
+-- Sobre a data de modificação: ela vem de __TABLES__, que é por dataset.
+-- A view INFORMATION_SCHEMA.TABLE_STORAGE também traz essa informação, mas
+-- exige qualificador de região e tem escopo de projeto inteiro, não de
+-- dataset — ver a alternativa comentada no fim deste arquivo.
 
 SELECT
   t.table_schema,
   t.table_name,
-  o.option_value                    AS description,
-  s.storage_last_modified_time      AS ultima_modificacao
+  o.option_value                            AS description,
+  TIMESTAMP_MILLIS(s.last_modified_time)    AS ultima_modificacao
 
 FROM `<projeto>.<dataset>.INFORMATION_SCHEMA.TABLES` AS t
 
@@ -34,13 +39,38 @@ LEFT JOIN `<projeto>.<dataset>.INFORMATION_SCHEMA.TABLE_OPTIONS` AS o
   AND o.table_name   = t.table_name
   AND o.option_name  = 'description'
 
--- Data da última modificação observada no armazenamento. Também opcional.
-LEFT JOIN `<projeto>.<dataset>.INFORMATION_SCHEMA.TABLE_STORAGE` AS s
-  ON  s.table_schema = t.table_schema
-  AND s.table_name   = t.table_name
+-- __TABLES__ guarda last_modified_time em milissegundos desde a época;
+-- TIMESTAMP_MILLIS converte para o formato que o parser espera.
+LEFT JOIN `<projeto>.<dataset>.__TABLES__` AS s
+  ON s.table_id = t.table_name
 
 -- Só tabelas de fato: exclui views e views materializadas, que não são
 -- unidades publicadas no catálogo com metadados próprios.
 WHERE t.table_type = 'BASE TABLE'
 
-ORDER BY t.table_name
+ORDER BY t.table_name;
+
+
+-- ---------------------------------------------------------------------------
+-- ALTERNATIVA, com INFORMATION_SCHEMA.TABLE_STORAGE
+-- ---------------------------------------------------------------------------
+-- Equivalente, caso se prefira não usar __TABLES__. Exige saber a região do
+-- dataset (region-us, region-southamerica-east1 etc.) e filtrar pelo dataset,
+-- porque a view cobre o projeto inteiro. A coluna já é TIMESTAMP, então não
+-- precisa de conversão.
+--
+-- SELECT
+--   t.table_schema,
+--   t.table_name,
+--   o.option_value                AS description,
+--   s.storage_last_modified_time  AS ultima_modificacao
+-- FROM `<projeto>.<dataset>.INFORMATION_SCHEMA.TABLES` AS t
+-- LEFT JOIN `<projeto>.<dataset>.INFORMATION_SCHEMA.TABLE_OPTIONS` AS o
+--   ON  o.table_schema = t.table_schema
+--   AND o.table_name   = t.table_name
+--   AND o.option_name  = 'description'
+-- LEFT JOIN `<projeto>.region-<REGIAO>.INFORMATION_SCHEMA.TABLE_STORAGE` AS s
+--   ON  s.table_schema = t.table_schema
+--   AND s.table_name   = t.table_name
+-- WHERE t.table_type = 'BASE TABLE'
+-- ORDER BY t.table_name;
