@@ -16,7 +16,7 @@ Trabalho da disciplina **Ontologias e Grafos de Conhecimento**, PPGI/UFES.
 Autores: Allan de Oliveira Costa e Jussara Teixeira.
 
 A ontologia é modelada em **OntoUML** com a sintaxe textual **Tonto**,
-exportada automaticamente para **gUFO/OWL**, e implementada em triple store
+exportada automaticamente para **gUFO/OWL**, e implementada em base de triplas
 com importação de A-box e consultas SPARQL.
 
 Documentação navegável: <https://allancosta.github.io/catalogo-metadados/>
@@ -37,10 +37,10 @@ ponta a ponta a partir do que está versionado aqui.
 
 | Arquivo | O que é |
 |---|---|
-| `modelo/catalogo_metadados.tonto` | A ontologia. Única fonte do T-box. |
+| `modelo/catalogo_metadados.tonto` | A ontologia de referência. Única fonte do modelo. |
 | `modelo/cabecalho.ttl` | Metadados de publicação: autoria, versão, licença, citação. |
 | `vocabulario/vocabulario.yml` | Os 45 conceitos dos três vocabulários controlados. |
-| `dados_brutos/consulta_inventario.sql` | A consulta que extrai o inventário de um dataset. |
+| `dados_brutos/consulta_inventario.sql` | A consulta que extrai o inventário de um conjunto de dados. |
 | `dados_brutos/inventario_*.csv` | O inventário dos três conjuntos, exportado em 05/11/2026. |
 | `consultas/consultas_catalogo.sparql` | As cinco questões de competência e quatro demonstrações. |
 | `consultas/CQ*.sparql`, `consultas/DEMONSTRACAO_*.sparql` | As mesmas nove consultas, uma por arquivo. |
@@ -106,7 +106,7 @@ Fora do Python:
   usa uma sintaxe antiga e falha neste modelo com o erro
   `Expecting token of type 'EOF' but found 'ontology'`. É preciso a primeira.
 - A extensão **`Tonto Visualizer`**, para o passo 9.
-- Uma triple store com reasoning OWL. O trabalho usou o **Stardog**.
+- Uma base de triplas com reasoning OWL. O trabalho usou o **Stardog**.
 
 ---
 
@@ -114,8 +114,8 @@ Fora do Python:
 
 O recorte do trabalho são os três conjuntos abaixo, não o data lake inteiro.
 Abra `dados_brutos/consulta_inventario.sql`, substitua `<projeto>` e
-`<dataset>` e rode a consulta **uma vez para cada dataset**, salvando o
-resultado como CSV em `dados_brutos/`:
+`<dataset>` e rode a consulta **uma vez para cada conjunto de dados**,
+salvando o resultado como CSV em `dados_brutos/`:
 
 | dataset | arquivo |
 |---|---|
@@ -126,6 +126,10 @@ resultado como CSV em `dados_brutos/`:
 A consulta devolve quatro colunas: `table_schema`, `table_name`,
 `description` e `ultima_modificacao`. A descrição vem entre aspas porque no
 BigQuery ela é uma *opção* da tabela, não uma coluna — o parser já trata isso.
+
+O nome `dataset` que o BigQuery dá ao schema é mera coincidência: no modelo,
+conjunto de dados é o agrupamento de tabelas, e a unidade descrita no catálogo
+é a tabela.
 
 Os CSVs de 05/11/2026 estão versionados aqui, então **este passo só é
 necessário para atualizar o inventário**. Para reproduzir o trabalho como
@@ -201,15 +205,14 @@ python3 scripts/gerar_abox.py dados_prontos/metadados.csv \
     -o grafo/abox_catalogo.ttl
 ```
 
-São **278 triplas**: 1 catálogo, 3 conjuntos de dados, 8 tabelas, 7
-organizações, 3 períodos de referência, 6 relatores de origem, 7 de gestão e 7
-de tratamento, com as 8 tabelas divididas em 4 documentadas e 4
-subdocumentadas.
+São **278 triplas**: 1 catálogo, 3 conjuntos de dados, 8 tabelas (4
+documentadas e 4 subdocumentadas), 7 organizações, 3 períodos de referência e
+20 relators: 6 de origem, 7 de gestão e 7 de tratamento.
 
 ## Passo 5 — Exportar a ontologia
 
-No VS Code, abra `modelo/catalogo_metadados.tonto` e confira que o painel de
-problemas está limpo. Depois rode, pela paleta de comandos
+No VS Code, abra `modelo/catalogo_metadados.tonto` e confira que o painel
+*Problems* está limpo. Depois rode, pela *Command Palette*
 (`Ctrl+Shift+P` / `Cmd+Shift+P`):
 
 - `Tonto: Export to gUFO...` → gera `catalogo_metadados.ttl`
@@ -231,22 +234,24 @@ Não deve haver mais de um arquivo `.tonto` na pasta aberta no VS Code: o Tonto
 varre o diretório inteiro, e dois modelos com o mesmo nome de ontologia
 produzem os erros `ontology-namespace-conflict` e `ontology-name-clash`.
 
-### Por que são dois exports
+### Por que são duas exportações
 
-O primeiro é a ontologia. O segundo acrescenta as restrições que a ontologia
+A primeira é a ontologia. A segunda acrescenta as restrições que a ontologia
 base deliberadamente omite — cardinalidade máxima e disjunção —, nas duas
-sintaxes: OWL no `.snapshot.ttl` e SHACL no `.shapes.ttl`.
+sintaxes: OWL no `.snapshot.ttl` e SHACL no `.shapes.ttl`. O generalization
+set que separa as phases da tabela é `disjoint` e `complete` no modelo, e é a
+disjunção que a ontologia base perde.
 
-A distinção tem razão de ser. A multiplicidade do OntoUML vale **num
+A distinção tem razão de ser. A multiplicidade da OntoUML vale **num
 instante**; a cardinalidade do OWL vale **ao longo de toda a existência** do
 indivíduo. Uma tabela pertence a um conjunto por vez, mas pode ter pertencido
 a outro antes, e por isso o limite superior não cabe na ontologia base. A
-snapshot layer é onde ele cabe, e serve a grafos de estado corrente —
+camada de snapshot é onde ele cabe, e serve a grafos de estado corrente —
 que é o caso deste.
 
 É também por isso que não há SHACL escrito à mão no projeto: as restrições
-não são um artefato paralelo mantido em paralelo ao modelo, são derivadas
-dele pelo próprio export.
+não são um artefato mantido em paralelo ao modelo, são derivadas dele pela
+própria exportação.
 
 ## Passo 6 — Montar o que vai ser publicado
 
@@ -258,7 +263,7 @@ cp grafo/vocabulario_catalogo.ttl grafo/abox_catalogo.ttl docs/
 pylode docs/catalogo_metadados.ttl -o docs/index.html
 ```
 
-A concatenação acrescenta ao export os metadados de publicação. Em Turtle é
+A concatenação acrescenta à exportação os metadados de publicação. Em Turtle é
 legítimo repetir declarações de prefixo e voltar a falar do mesmo sujeito mais
 adiante, então os dois blocos simplesmente se somam. A cópia para
 `docs/1.0.0/` é o que torna a `owl:versionIRI` resolvível.
@@ -284,8 +289,8 @@ GitHub Pages a publica como raiz do site:
 É assim que cada prefixo do projeto passa a apontar para um arquivo que
 existe de verdade: `catalogo_metadados.ttl#` para as classes, 
 `vocabulario_catalogo.ttl#` para os conceitos, `abox_catalogo.ttl#` para as
-instâncias. A pasta `ontologia/` guarda o export bruto do Tonto; quem vai ao
-ar é a cópia em `docs/`.
+instâncias. A pasta `ontologia/` guarda a exportação bruta do Tonto; quem vai
+ao ar é a cópia em `docs/`.
 
 ### Conferência de tudo o que foi gerado
 
@@ -303,7 +308,7 @@ for f in sorted(glob.glob('ontologia/*.ttl') + glob.glob('grafo/*.ttl') + glob.g
 for f in ['ontologia/catalogo_metadados.ttl', 'ontologia/catalogo_metadados.snapshot.ttl',
           'grafo/vocabulario_catalogo.ttl', 'grafo/abox_catalogo.ttl']:
     tot.parse(f)
-print('%5d  TOTAL que vai para a triple store, sem a gUFO importada' % len(tot))
+print('%5d  TOTAL que vai para a base de triplas, sem a gUFO importada' % len(tot))
 EOF
 ```
 
@@ -319,20 +324,20 @@ Resultado esperado:
   283  ontologia/catalogo_metadados.shapes.ttl
    78  ontologia/catalogo_metadados.snapshot.ttl
   584  ontologia/catalogo_metadados.ttl
- 1287  TOTAL que vai para a triple store, sem a gUFO importada
+ 1287  TOTAL que vai para a base de triplas, sem a gUFO importada
 ```
 
-`docs/catalogo_metadados.ttl` tem 15 triplas a mais que o export em
+`docs/catalogo_metadados.ttl` tem 15 triplas a mais que a exportação em
 `ontologia/`: são as anotações de publicação que a concatenação acrescentou.
 O `.shapes.ttl` não entra no total porque é SHACL, usado na validação do
 passo 8, e não conhecimento a ser carregado.
 
 O total é 1.287 e não 1.288 porque o script conta triplas **distintas**: a
-tripla `dcterms:description a owl:AnnotationProperty` é emitida tanto no
-export da ontologia quanto no da snapshot layer, e ao unir os grafos
+tripla `dcterms:description a owl:AnnotationProperty` é emitida tanto na
+exportação da ontologia quanto na da camada de snapshot, e ao unir os grafos
 ela vira uma só.
 
-## Passo 7 — Carregar na triple store
+## Passo 7 — Carregar na base de triplas
 
 A ferramenta usada no trabalho é o **Stardog**, pela interface web **Stardog
 Studio**, em <https://cloud.stardog.com> (há plano gratuito). Os rótulos dos
@@ -429,7 +434,7 @@ GROUP BY ?g
 ```
 
 Devem aparecer dois grafos: `stardog:context:schema`, com a gUFO, a ontologia
-e a snapshot layer; e
+e a camada de snapshot; e
 `https://allancosta.github.io/catalogo-metadados/grafo`, com o A-box e o
 vocabulário.
 
@@ -438,8 +443,9 @@ carregou nele, conferida no passo 6. A do esquema depende da versão da gUFO.
 
 ### 7.6 Ligar o reasoning
 
-No editor de consultas há um interruptor de *reasoning*. Ele precisa estar
-**ligado** para o passo 8: é o que faz a Demonstração B devolver resultado.
+No editor de consultas há um interruptor rotulado *Reasoning*. Ele precisa
+estar **ligado** para o passo 8: é o que faz a Demonstração B devolver
+resultado.
 
 ## Passo 8 — Rodar as consultas
 
@@ -449,7 +455,7 @@ quatro demonstrações. Rode com o **reasoning ligado**.
 A Demonstração B só devolve resultado com o reasoning ligado, e é essa a
 razão de ela existir: o A-box não afirma que organização alguma é `Fonte`,
 `Gestora` ou `Tratadora`, nem que tabela alguma é `TabelaGerida`. Esses tipos
-são derivados do `rdfs:range` das mediações.
+são derivados do `rdfs:range` das mediations.
 
 No Stardog, a visualização do resultado exige que haja uma IRI selecionada —
 consulta que devolve só literais deixa o botão *Visualize* desabilitado.
@@ -502,7 +508,7 @@ que o Tonto gera — é ele que dispensa qualquer ajuste no OWL exportado.
 **`gerar_abox.py`** — mapeia o inventário para a ontologia. Duas regras nele
 carregam a tese do trabalho: `"Não informado"` não gera tripla, porque é
 ausência de declaração escrita como se fosse valor; e `"Nenhuma"` em partição
-não gera valores. O script também não afirma nenhum papel organizacional:
+não gera valores. O script também não afirma nenhum role organizacional:
 isso é derivado pelo raciocinador.
 
 Os três têm comentário bloco a bloco explicando o que cada parte faz e por
