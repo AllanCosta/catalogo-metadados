@@ -19,8 +19,24 @@ A ontologia é modelada em **OntoUML** com a sintaxe textual **Tonto**,
 exportada automaticamente para **gUFO/OWL**, e implementada em base de triplas
 com importação de A-box e consultas SPARQL.
 
+Relatório completo: <https://allancosta.github.io/catalogo-metadados/relatorio_catalogo_metadados.pdf>
 Documentação navegável: <https://allancosta.github.io/catalogo-metadados/>
 Licença: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
+
+---
+
+## O relatório
+
+O relatório completo do trabalho está em
+[`docs/relatorio_catalogo_metadados.pdf`](https://allancosta.github.io/catalogo-metadados/relatorio_catalogo_metadados.pdf).
+
+Ele traz o diagnóstico dos metadados das 105 tabelas, a ontologia de referência
+com a justificativa de cada escolha de modelagem, o que a geração para gUFO
+preserva e o que não preserva, as nove consultas executadas no Stardog com seus
+resultados, a avaliação de completude e a proposta de evolução do padrão de
+descrição.
+
+Este README cobre a reprodução; o relatório cobre o porquê.
 
 ---
 
@@ -45,6 +61,7 @@ ponta a ponta a partir do que está versionado aqui.
 | `consultas/consultas_catalogo.sparql` | As cinco questões de competência e quatro demonstrações. |
 | `consultas/CQ*.sparql`, `consultas/DEMONSTRACAO_*.sparql` | As mesmas nove consultas, uma por arquivo. |
 | `diagramas/figura2_instancias.puml` | Fonte da figura de instâncias do relatório. |
+| `relatorio/relatorio_catalogo_metadados.pdf` | O relatório do trabalho, escrito pelos autores. |
 | `scripts/*.py` | Os três geradores. |
 
 ### O que cada passo gera
@@ -61,6 +78,7 @@ ponta a ponta a partir do que está versionado aqui.
 | `docs/catalogo_metadados.snapshot.ttl` | 6 |
 | `docs/vocabulario_catalogo.ttl` | 6 |
 | `docs/abox_catalogo.ttl` | 6 |
+| `docs/relatorio_catalogo_metadados.pdf` | 6 |
 | `docs/1.0.0/catalogo_metadados.ttl` | 6 |
 | `docs/index.html` | 6 |
 | `diagramas/figura1_modelo.svg` | 9 |
@@ -260,13 +278,16 @@ cat ontologia/catalogo_metadados.ttl modelo/cabecalho.ttl > docs/catalogo_metada
 cp docs/catalogo_metadados.ttl docs/1.0.0/catalogo_metadados.ttl
 cp ontologia/catalogo_metadados.snapshot.ttl docs/
 cp grafo/vocabulario_catalogo.ttl grafo/abox_catalogo.ttl docs/
+cp relatorio/relatorio_catalogo_metadados.pdf docs/
 pylode docs/catalogo_metadados.ttl -o docs/index.html
 ```
 
 A concatenação acrescenta à exportação os metadados de publicação. Em Turtle é
 legítimo repetir declarações de prefixo e voltar a falar do mesmo sujeito mais
 adiante, então os dois blocos simplesmente se somam. A cópia para
-`docs/1.0.0/` é o que torna a `owl:versionIRI` resolvível.
+`docs/1.0.0/` é o que torna a `owl:versionIRI` resolvível. O relatório é
+copiado junto para que tenha endereço próprio, como os demais artefatos
+publicados.
 
 ### Por que `docs/`, e por que os namespaces não espelham as pastas
 
@@ -284,6 +305,7 @@ GitHub Pages a publica como raiz do site:
 | `docs/catalogo_metadados.snapshot.ttl` | `.../catalogo_metadados.snapshot.ttl` |
 | `docs/vocabulario_catalogo.ttl` | `.../vocabulario_catalogo.ttl` |
 | `docs/abox_catalogo.ttl` | `.../abox_catalogo.ttl` |
+| `docs/relatorio_catalogo_metadados.pdf` | `.../relatorio_catalogo_metadados.pdf` |
 | `docs/1.0.0/catalogo_metadados.ttl` | `.../1.0.0/catalogo_metadados.ttl` |
 
 É assim que cada prefixo do projeto passa a apontar para um arquivo que
@@ -576,14 +598,15 @@ escolha a branch onde está o `docs/` — a mesma em que você commitou no passo
 2 — e a pasta `/docs`.
 
 **5. Conferir.** A primeira publicação leva um ou dois minutos. Depois, estas
-três URLs devem abrir:
+quatro URLs devem abrir:
 
 - <https://allancosta.github.io/catalogo-metadados/> — a documentação
 - <https://allancosta.github.io/catalogo-metadados/catalogo_metadados.ttl> — a ontologia
 - <https://allancosta.github.io/catalogo-metadados/1.0.0/catalogo_metadados.ttl> — a versão
+- <https://allancosta.github.io/catalogo-metadados/relatorio_catalogo_metadados.pdf> — o relatório
 
-Se a primeira abrir e as outras derem 404, o `docs/` subiu sem os `.ttl`.
-Confira com `git ls-files docs/`.
+Se a primeira abrir e as outras derem 404, o `docs/` subiu sem os `.ttl` e sem
+o PDF. Confira com `git ls-files docs/`.
 
 ---
 
@@ -604,6 +627,8 @@ catalogo-metadados/
 │   └── inventario_{inep,fnde,gold}.csv          fonte
 ├── dados_prontos/
 │   └── metadados.csv                            passo 2
+├── relatorio/
+│   └── relatorio_catalogo_metadados.pdf         fonte
 ├── scripts/
 │   ├── parse_metadados.py                       fonte
 │   ├── gerar_vocabulario.py                     fonte
@@ -631,5 +656,6 @@ catalogo-metadados/
     ├── catalogo_metadados.snapshot.ttl          passo 6
     ├── vocabulario_catalogo.ttl                 passo 6
     ├── abox_catalogo.ttl                        passo 6
+    ├── relatorio_catalogo_metadados.pdf         passo 6
     └── 1.0.0/catalogo_metadados.ttl             passo 6
 ```
