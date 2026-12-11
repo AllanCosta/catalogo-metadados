@@ -20,7 +20,9 @@ exportada automaticamente para **gUFO/OWL**, e implementada em base de triplas
 com importação de A-box e consultas SPARQL.
 
 Relatório completo: <https://allancosta.github.io/catalogo-metadados/relatorio_catalogo_metadados.pdf>
+
 Documentação navegável: <https://allancosta.github.io/catalogo-metadados/>
+
 Licença: [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)
 
 ---
